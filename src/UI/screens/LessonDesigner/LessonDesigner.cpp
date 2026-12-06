@@ -1,0 +1,112 @@
+/* LessonDesigner.cpp */
+
+#include "LessonDesigner.h"
+#include "DesignerState.h"
+#include "../../components/standalone/lesson-design-layout/LessonDesignLayout.h"
+#include "../../components/standalone/designer-widgets/DesignerWidgets.h"
+
+#include <imgui.h>
+
+using namespace UI;
+
+namespace {
+
+    void HandleShortcuts() {
+        const ImGuiIO& io = ImGui::GetIO();
+
+        if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_S))
+            MarkSaved();
+
+        // While typing, Ctrl+Z belongs to the text field.
+        if (io.WantTextInput)
+            return;
+
+        if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Z))
+            Undo();
+        else if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Y) ||
+            ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_Z))
+            Redo();
+    }
+
+    // The sidebar is drawn before the main area and can change the selection
+    // (select / reorder / delete), so the card is looked up again here.
+    TCard* CardBeingEdited() {
+        if (Designer().mode != DesignerMode::EditCard)
+            return nullptr;
+        return SelectedCard();
+    }
+
+    void MainArea() {
+        TCard* card = CardBeingEdited();
+        if (!card) {
+            CardTypePickerScreen();
+            return;
+        }
+
+        switch (card->type) {
+        case CardType::MultipleChoice: McqDesignerScreen(*card); break;
+        case CardType::Ordering:       OrderingDesignerScreen(*card); break;
+        case CardType::Explanation:
+        case CardType::Animation:      TextDesignerScreen(*card); break;
+        }
+    }
+
+    void PropertiesArea() {
+        if (TCard* card = CardBeingEdited())
+            PropertiesPanel(*card);
+    }
+}
+
+void LessonDesignScreen(GLFWwindow* window) {
+    HandleShortcuts();
+
+    if (CardBeingEdited())
+        LessonDesignLayout(window, MainArea, PropertiesArea);
+    else
+        LessonDesignLayout(window, MainArea, nullptr);
+
+    CommitHistory();
+}
+
+// ---- Shared helpers ----------------------------------------------------------
+
+void DesignerPageTitle(const string& title) {
+    PageTitle(title, "Design mode  /  " + Designer().lesson.name);
+    Gap(10.0f);
+}
+
+void BeginScrollArea(float footerHeight) {
+    float height = ImGui::GetContentRegionAvail().y - footerHeight;
+    if (height < 1.0f)
+        height = 1.0f;
+
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0));
+    ImGui::BeginChild("##scroll_area", ImVec2(0.0f, height));
+    ImGui::PopStyleColor();
+    ImGui::PopStyleVar();
+}
+
+void EndScrollArea() {
+    Gap(4.0f);   // keeps the panel's bottom border clear of the edge
+    ImGui::EndChild();
+}
+
+float DesignerFooterHeight() { return S(62.0f); }
+
+void DesignerFooter(const char* previewLabel) {
+    const float buttonH = S(38.0f);
+    const float buttonW = S(130.0f);
+    const float startX = ImGui::GetCursorPosX();
+    const float width = ImGui::GetContentRegionAvail().x;
+
+    Gap(10.0f);
+
+    if (FlatButton(previewLabel, ImVec2(buttonW, buttonH), ButtonKind::Outline)) {
+        // TODO: open the learner preview for this card
+    }
+
+    ImGui::SameLine(startX + width - buttonW);
+    if (FlatButton("Save changes", ImVec2(buttonW, buttonH), ButtonKind::Primary))
+        MarkSaved();
+}

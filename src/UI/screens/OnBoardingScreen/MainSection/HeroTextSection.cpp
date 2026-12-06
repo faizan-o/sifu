@@ -60,6 +60,7 @@ void HeroTextSection()
         Constants::OnBoardingHeroSectionHeading1,
         posHeadingOne,
         padX,
+        0.0f,
         headingScale
     );
 
@@ -73,6 +74,7 @@ void HeroTextSection()
         Constants::OnBoardingHeroSectionHeading2,
         posHeadingTwo,
         0.0f,
+        0.0f,
         headingScale
     );
 
@@ -83,6 +85,7 @@ void HeroTextSection()
         Constants::OnBoardingHeroSectionHeading3,
         posHeadingThree,
         padX,
+        0.0f,
         headingScale
     );
 

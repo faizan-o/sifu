@@ -56,7 +56,7 @@ float ParagraphHeight(const string& text, float wrapWidth) {
 }
 
 
-void Heading(string text, ImVec2 pos, float padding, float scale, ImVec4 color)
+void Heading(string text, ImVec2 pos, float padX, float padY, float scale, ImVec4 color)
 {
     const char* Title = text.c_str();
 
@@ -67,8 +67,10 @@ void Heading(string text, ImVec2 pos, float padding, float scale, ImVec4 color)
 
     ImVec2 titleSize = ImGui::CalcTextSize(Title);
 
-    pos.x += padding;
+    pos.x += padX;
     pos.y -= titleSize.y / 2.0f;
+
+    pos.y += padY;
 
     ImGui::SetCursorPos(pos);
     ImGui::TextUnformatted(Title);
@@ -78,12 +80,12 @@ void Heading(string text, ImVec2 pos, float padding, float scale, ImVec4 color)
     ImGui::PopStyleColor();
 }
 
-float Paragraph(string text, ImVec2 pos, float padX, float padY, Alignment alignment, ImVec4 color) {
+float Paragraph(string text, ImVec2 pos, float padX, float padY, Alignment alignment, ImVec4 color, float scale) {
     const char* textToRender = text.c_str();
 
     ImGui::PushStyleColor(ImGuiCol_Text, color);
 
-    ImGui::SetWindowFontScale(TextScale());
+    ImGui::SetWindowFontScale(scale * TextScale());
     ImGui::PushFont(Font::Regular);
 
     ImVec2 paragraphTextSize = ImGui::CalcTextSize(textToRender);

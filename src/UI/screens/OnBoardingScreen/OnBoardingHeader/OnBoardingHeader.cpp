@@ -30,7 +30,7 @@ void OnBoardingHeader() {
         size.y / 2.0f
     );
 
-    Heading(Constants::Name, titlePos, padding, 2.0f);
+    Heading(Constants::Name, titlePos, padding, 0.0f, 2.0f);
 
 
     ImGui::SameLine();
