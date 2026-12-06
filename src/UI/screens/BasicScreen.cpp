@@ -3,14 +3,6 @@
 #include <imgui.h>
 #include <GLFW/glfw3.h>
 
-/*
-- Header 1 Part
-- Footer 1 Part
-- Main Section 8 Parts
-    - Hero 5 Parts
-    - Card 3 Parts
-*/
-
 void BasicScreen(string name, GLFWwindow* window) {
     int width, height;
     glfwGetWindowSize(window, &width, &height);

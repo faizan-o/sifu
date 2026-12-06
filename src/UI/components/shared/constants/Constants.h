@@ -13,7 +13,7 @@ namespace Constants {
 
 
 	inline const float DefaultHeadingScalar = 2.0f;
-	inline constexpr float DefaultHeaderScreenPaddingScaler = 1.0f / 12.0f;
+	inline constexpr float DefaultHeaderScreenPaddingScaler = 1.0f / 16.0f;
 
 	inline constexpr float OnBoardingHeaderHeight = 1.0f / 10.0f;
 	inline constexpr float OnBoardingMainSectionHeight = 8.0f / 10.0f;
@@ -45,6 +45,16 @@ namespace Constants {
 	inline const string FooterSentence1 = "Free By Design. Yours To Discover.";
 	inline const string FooterSentence2 = "Create Locally · Learn At Your Own Pace · No Subscription";
 
+
+	inline const string BackToMyDeck = "← My Decks";
+	inline const float SiderBarHeaderSeparation = 2.0f;
+
+	inline const ImVec2 LessonDesignHeaderButtonSize = ImVec2(120.f, 40.0f);
+	inline const float ButtonSeparation = 20.0f;
+
+	inline const string BUTTON_SAVE = "Save";
+	inline const string BUTTON_PREVIEW = "Preview";
+	
 
 }
 
