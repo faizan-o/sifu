@@ -85,7 +85,7 @@ bool Card(const CardData& data, ImVec2 pos, ImVec2 size, CardStyle style, float 
     // ---- Heading --------------------------------------------------------
     ImVec2 posHeading = ImGui::GetCursorPos();
     posHeading.y += Constants::CardSpacing;
-    Heading(data.heading, posHeading, PadX, 0.0f, 2.0f, theme.titleColor);
+    Heading(data.heading, posHeading, PadX, 2.0f, theme.titleColor);
 
     // ---- Description ----------------------------------------------------
     ImVec2 posPara = ImGui::GetCursorPos();
@@ -94,7 +94,7 @@ bool Card(const CardData& data, ImVec2 pos, ImVec2 size, CardStyle style, float 
     Paragraph(data.description, posPara, PadX, 0.0f, Alignment::LEFT, theme.bodyColor);
 
     // ---- Button (pinned bottom-left) -------------------------------------
-    ImGui::SetCursorPos(ImVec2(PadX, size.y - 50.0f));
+    ImGui::SetCursorPos(ImVec2(PadX, size.y - 70.0f));
     clicked = Button(data.buttonLabel.c_str(), theme.buttonStyle);
 
     ImGui::EndChild();

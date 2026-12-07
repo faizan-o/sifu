@@ -16,7 +16,6 @@
 #include "components/shared/image/Image.h"
 #include "components/shared/constants/Constants.h"
 #include "screens/OnBoardingScreen/OnBoardingScreen.h"
-#include "screens/LessonDesigner/LessonDesigner.h"
 
 Application::Application() = default;
 
@@ -27,6 +26,7 @@ Application::~Application()
 
 bool Application::Initialize()
 {
+    // Initialize GLFW
     if (!glfwInit())
     {
         std::cerr << "Failed to initialize GLFW\n";
@@ -121,7 +121,7 @@ void Application::BeginFrame()
 
 void Application::RenderUI()
 {
-    LessonDesignScreen(this->m_Window);
+    OnBoardingScreen(this->m_Window);
 }
 
 void Application::EndFrame()

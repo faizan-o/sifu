@@ -19,8 +19,8 @@ float  ParagraphLineHeight();
 float  ParagraphHeight(const std::string& text, float wrapWidth);
 
 
-void Heading(std::string text, ImVec2 pos, float padX, float padY, float scale, ImVec4 color = Colors::PrimaryDarkColor);
+void Heading(std::string text, ImVec2 pos, float padding, float scale, ImVec4 color = Colors::PrimaryDarkColor);
 
-float Paragraph(std::string text, ImVec2 pos, float padX, float padY, Alignment alignment, ImVec4 color = Colors::Gray, float scale=1.0f);
+float Paragraph(std::string text, ImVec2 pos, float padX, float padY, Alignment alignment, ImVec4 color = Colors::Gray);
 
 void TagLine(std::string text, ImVec2 pos, float scale, float padX, float padY, ImVec4 color = Colors::PrimaryLightColor);
