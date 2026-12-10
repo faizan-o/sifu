@@ -78,13 +78,13 @@ void Heading(string text, ImVec2 pos, float padding, float scale, ImVec4 color)
     ImGui::PopStyleColor();
 }
 
-float Paragraph(string text, ImVec2 pos, float padX, float padY, Alignment alignment, ImVec4 color) {
+float Paragraph(string text, ImVec2 pos, float padX, float padY, Alignment alignment, ImVec4 color, float scale, ImFont* font) {
     const char* textToRender = text.c_str();
 
     ImGui::PushStyleColor(ImGuiCol_Text, color);
 
-    ImGui::SetWindowFontScale(TextScale());
-    ImGui::PushFont(Font::Regular);
+    ImGui::SetWindowFontScale(scale * TextScale());
+    ImGui::PushFont(font ? font : Font::Regular);
 
     ImVec2 paragraphTextSize = ImGui::CalcTextSize(textToRender);
 
@@ -93,6 +93,9 @@ float Paragraph(string text, ImVec2 pos, float padX, float padY, Alignment align
     }
     else if (alignment == Alignment::LEFT) {
         pos.x += padX;
+    }
+    else if (alignment == Alignment::CENTER) {
+        pos.x -= paragraphTextSize.x / 2.0f;
     }
 
     pos.y += padY;
@@ -136,4 +139,34 @@ void TagLine(string text, ImVec2 pos, float scale, float padX, float padY, ImVec
     ImGui::PopFont();
     ImGui::SetWindowFontScale(1.0f);
     ImGui::PopStyleColor();
+}
+
+ImVec2 TextSize(const string& text, float scale, ImFont* font) {
+    ImGui::SetWindowFontScale(scale * TextScale());
+    ImGui::PushFont(font ? font : Font::Regular);
+
+    ImVec2 size = ImGui::CalcTextSize(text.c_str());
+
+    ImGui::PopFont();
+    ImGui::SetWindowFontScale(1.0f);
+    return size;
+}
+
+string FitText(const string& text, float maxWidth, float scale, ImFont* font) {
+    if (TextSize(text, scale, font).x <= maxWidth)
+        return text;
+
+    string s = text;
+    while (!s.empty()) {
+        // remove the last character (a UTF-8 character can be several bytes long)
+        size_t i = s.size() - 1;
+        while (i > 0 && (static_cast<unsigned char>(s[i]) & 0xC0) == 0x80)
+            i--;
+        s.erase(i);
+
+        string candidate = s + "...";
+        if (TextSize(candidate, scale, font).x <= maxWidth)
+            return candidate;
+    }
+    return "";
 }

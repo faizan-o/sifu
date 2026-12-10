@@ -1,4 +1,5 @@
 /* Font.h */
+#pragma once
 
 #include <imgui.h>
 

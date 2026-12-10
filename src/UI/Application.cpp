@@ -16,6 +16,7 @@
 #include "components/shared/image/Image.h"
 #include "components/shared/constants/Constants.h"
 #include "screens/OnBoardingScreen/OnBoardingScreen.h"
+#include "screens/MyDecksScreen/MyDecksScreen.h"
 
 Application::Application() = default;
 
@@ -121,7 +122,10 @@ void Application::BeginFrame()
 
 void Application::RenderUI()
 {
-    OnBoardingScreen(this->m_Window);
+    // There is no routing yet: exactly one screen is drawn, every frame.
+    // To show a different one, swap which line below is active.
+    // OnBoardingScreen(this->m_Window);
+    MyDecksScreen(this->m_Window);
 }
 
 void Application::EndFrame()
