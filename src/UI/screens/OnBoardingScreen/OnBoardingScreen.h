@@ -1,4 +1,5 @@
 /* OnBoardingScreen.h */
+#pragma once
 
 #include "../BasicScreen.h"
 
