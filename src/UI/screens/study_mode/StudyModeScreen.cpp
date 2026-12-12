@@ -1,249 +1,143 @@
+/* StudyModeScreen.cpp
+ *
+ * The student's home: the lesson to continue, the streak, and what is next.
+ */
 #include "StudyModeScreen.h"
-#include "../BasicScreen.h"
-#include <imgui.h>
-#include <string>
+#include "../../actions/DeckActions.h"
+#include "../../components/student/StudentWidgets.h"
+
+#include <functional>
 #include <vector>
 
+using std::string;
+using std::vector;
+using namespace Student;
+using UI::ButtonKind;
+
 namespace {
-const ImVec4 kTeal   = ImVec4(0.231f, 0.502f, 0.439f, 1.0f);
-const ImVec4 kInk    = ImVec4(0.12f, 0.23f, 0.20f, 1.0f);
-const ImVec4 kSide   = ImVec4(0.125f, 0.227f, 0.204f, 1.0f);
-const ImVec4 kGray   = ImVec4(0.42f, 0.48f, 0.46f, 1.0f);
-const ImVec4 kSoft   = ImVec4(0.80f, 0.88f, 0.85f, 1.0f);
-const ImVec4 kWhite  = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
-const ImVec4 kMint   = ImVec4(0.89f, 0.94f, 0.92f, 1.0f);
-const ImVec4 kCream  = ImVec4(0.99f, 0.93f, 0.80f, 1.0f);
-const ImVec4 kField  = ImVec4(0.95f, 0.95f, 0.93f, 1.0f);
-const ImVec4 kTrack  = ImVec4(0.90f, 0.91f, 0.89f, 1.0f);
-const ImVec4 kAmber  = ImVec4(0.91f, 0.64f, 0.22f, 1.0f);
-const ImVec4 kBorder = ImVec4(0.88f, 0.90f, 0.87f, 1.0f);
-const ImVec4 kClear  = ImVec4(0.0f, 0.0f, 0.0f, 0.0f);
+    ImU32 U32(ImVec4 c) { return ImGui::ColorConvertFloat4ToU32(c); }
 
-ImU32 Col(ImVec4 c) { return ImGui::ColorConvertFloat4ToU32(c); }
+    // The big dark card: the lesson studied last, or how to get one. Returns
+    // what to do if its button was pressed.
+    std::function<void()> ContinueCard(const vector<Lesson>& started, bool anyLessons) {
+        const ImVec4 soft = UI::WithAlpha(White, 0.82f);
+        Box(31, 162, 597, 193, Ink, 10);
 
-void StBox(float x, float y, float w, float h, ImVec4 c, float r,
-           bool border = false, ImDrawFlags flags = ImDrawFlags_None) {
-    ImDrawList* d = ImGui::GetWindowDrawList();
-    d->AddRectFilled(ImVec2(x, y), ImVec2(x + w, y + h), Col(c), r, flags);
-    if (border) {
-        d->AddRect(ImVec2(x, y), ImVec2(x + w, y + h), Col(kBorder), r, flags);
-    }
-}
+        if (!started.empty()) {
+            const Lesson& lesson = started.front();
+            const vector<TCard>& cards = lesson.deck->cards;
+            const int index = ResumeCard(lesson);
+            const int percent = LessonPercent(lesson);
 
-void StLabel(const char* t, float x, float y, float scale, ImVec4 col) {
-    ImGui::SetCursorPos(ImVec2(x, y));
-    ImGui::PushStyleColor(ImGuiCol_Text, col);
-    ImGui::SetWindowFontScale(scale);
-    ImGui::TextUnformatted(t);
-    ImGui::SetWindowFontScale(1.0f);
-    ImGui::PopStyleColor();
-}
+            Label("CONTINUE LEARNING", 51, 188, 8.0f, soft, Font::Medium);
+            Label(lesson.deck->name, 51, 228, 24.0f, White, Font::Bold, 552);
+            if (!cards.empty())
+                Label("Card " + std::to_string(index + 1) + " of " + std::to_string(cards.size()) + Dot + cards[index].title,
+                    51, 259, 11.0f, soft, nullptr, 552);
+            ProgressBar(51, 286, 552, (float)percent, Track);
+            Label(std::to_string(percent) + "% complete", 497, 325, 9.0f, soft);
+            if (Button("Resume learning", 51, 308, 174, 33, ButtonKind::Accent, true)) {
+                const string course = lesson.course->id, deck = lesson.deck->id;
+                return [course, deck]() { ResumeLessonAction(course, deck); };
+            }
+            return nullptr;
+        }
 
-void StLabelRight(const char* t, float rightX, float y, float scale, ImVec4 col) {
-    ImGui::SetWindowFontScale(scale);
-    float w = ImGui::CalcTextSize(t).x;
-    ImGui::SetWindowFontScale(1.0f);
-    StLabel(t, rightX - w, y, scale, col);
-}
-
-void StCenter(const char* t, float bx, float by, float bw, float bh,
-              float scale, ImVec4 col) {
-    ImGui::SetWindowFontScale(scale);
-    ImVec2 sz = ImGui::CalcTextSize(t);
-    ImGui::SetWindowFontScale(1.0f);
-    StLabel(t, bx + (bw - sz.x) * 0.5f, by + (bh - sz.y) * 0.5f, scale, col);
-}
-
-bool StButton(const char* label, float x, float y, float w, float h,
-              ImVec4 bg, ImVec4 txt, float scale, float round) {
-    ImGui::SetCursorPos(ImVec2(x, y));
-    ImGui::PushStyleColor(ImGuiCol_Button, bg);
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, bg);
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, bg);
-    ImGui::PushStyleColor(ImGuiCol_Text, txt);
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, round);
-    ImGui::SetWindowFontScale(scale);
-    bool clicked = ImGui::Button(label, ImVec2(w, h));
-    ImGui::SetWindowFontScale(1.0f);
-    ImGui::PopStyleVar();
-    ImGui::PopStyleColor(4);
-    return clicked;
-}
-
-// ---------------------------------------------------------------
-// Data bundles. TEMPORARY sample values: the backend will fill these later.
-// ---------------------------------------------------------------
-struct StudyDeck {
-    std::string tag;
-    std::string title;
-    std::string desc;
-    int cards;
-    int minutes;
-    float progress;     // 0.0 = not started, 1.0 = finished
-    std::string symbol;
-    bool warm;
-};
-
-struct StudyStats {
-    int lessonsCompleted;
-    int averageScore;    // percent
-    int overallProgress; // percent
-    int streakDays;
-    int daysDoneThisWeek;
-};
-
-StudyDeck GetCurrentDeck() {
-    return {"Control", "Decision Making", "Check your understanding", 12, 25, 0.68f, "if", false};
-}
-int GetCurrentCard() { return 8; }
-
-StudyStats GetStats() { return {128, 86, 72, 12, 6}; }
-
-std::vector<StudyDeck> GetKeepExploring() {
-    return {
-        {"Control", "Loops", "Repeat work without repeating code.", 14, 30, 0.42f, "for", true},
-        {"Basics", "C++ Foundations", "Your first steps in programming.", 12, 25, 0.91f, "int", false},
-        {"Memory", "Pointers & Memory", "See how your program uses memory.", 14, 35, 0.0f, "*p", true},
-    };
-}
-
-std::vector<std::string> GetRecentlyCompleted() {
-    return {"If and Else Check - 100%", "Truth Tables - 90%", "Variables Quiz - 100%"};
-}
-
-bool DrawDeckCard(const StudyDeck& d, int index, float cx, float cy,
-                  float sx, float sy, float s) {
-    const float cw = 287 * sx;
-    const float ch = 235 * sy;
-    const float bandH = 86 * sy;
-
-    StBox(cx, cy, cw, ch, kWhite, 8 * s, true);
-    StBox(cx, cy, cw, bandH, d.warm ? kCream : kMint, 8 * s, false, ImDrawFlags_RoundCornersTop);
-    StCenter(d.symbol.c_str(), cx, cy, cw, bandH, 1.8f * s, kTeal);
-
-    StBox(cx + 13 * sx, cy + 102 * sy, 62 * sx, 17 * sy, kMint, 4 * s);
-    StCenter(d.tag.c_str(), cx + 13 * sx, cy + 102 * sy, 62 * sx, 17 * sy, 0.55f * s, kTeal);
-    std::string meta = std::to_string(d.cards) + " cards - " + std::to_string(d.minutes) + " min";
-    StLabel(meta.c_str(), cx + 88 * sx, cy + 103 * sy, 0.55f * s, kGray);
-
-    StLabel(d.title.c_str(), cx + 13 * sx, cy + 128 * sy, 0.95f * s, kInk);
-    StLabel(d.desc.c_str(), cx + 13 * sx, cy + 156 * sy, 0.6f * s, kGray);
-
-    StBox(cx + 13 * sx, cy + 182 * sy, 262 * sx, 4 * sy, kTrack, 2 * s);
-    if (d.progress > 0.0f) {
-        StBox(cx + 13 * sx, cy + 182 * sy, 262 * sx * d.progress, 4 * sy, kTeal, 2 * s);
+        Label("GET STARTED", 51, 188, 8.0f, soft, Font::Medium);
+        Label(anyLessons ? "Pick a lesson to start" : "Import your first lesson", 51, 228, 24.0f, White, Font::Bold, 552);
+        Label(anyLessons ? "Choose one below, or browse everything you have."
+                         : "Open a .fractal file someone shared with you.", 51, 259, 11.0f, soft, nullptr, 552);
+        if (Button(anyLessons ? "Browse lessons" : "Import a deck", 51, 308, 174, 33, ButtonKind::Accent, true)) {
+            if (anyLessons)
+                return []() { SearchLessonsAction(""); };
+            return []() { ImportDeckAction(); };
+        }
+        return nullptr;
     }
 
-    std::string label = d.progress > 0.0f
-        ? "Continue - " + std::to_string(static_cast<int>(d.progress * 100)) + "%"
-        : std::string("Start studying");
-    std::string id = label + "##study" + std::to_string(index);
-    return StButton(id.c_str(), cx + 13 * sx, cy + 197 * sy, 262 * sx, 33 * sy,
-                    kTeal, kWhite, 0.7f * s, 5 * s);
-}
+    // The last seven days, today on the right.
+    void StreakCard() {
+        const int streak = StreakDays();
+        const bool today = SecondsStudiedOn(DayString(0)) >= 1.0;
+
+        Box(647, 162, 281, 193, Mint, 10);
+        Label(streak == 0 ? "Start your streak" : std::to_string(streak) + (streak == 1 ? " day of curiosity" : " days of curiosity"),
+            667, 198, 18.0f, Ink, Font::Bold, 245);
+        Label(streak == 0 ? "A few minutes a day is enough." : "You\xE2\x80\x99re building a brilliant habit.", 667, 233, 10.0f, Gray);
+
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        const float size = UI::S(26.0f);
+        for (int i = 0; i < 7; i++) {
+            const ImVec2 a = At(667.0f + 34.6f * i, 264.0f);
+            const ImVec2 center(a.x + size * 0.5f, a.y + size * 0.5f);
+            const bool studied = SecondsStudiedOn(DayString(i - 6)) >= 1.0;
+            dl->AddRectFilled(a, ImVec2(a.x + size, a.y + size),
+                U32(studied ? Teal : ImVec4(0.78f, 0.88f, 0.83f, 1.0f)), UI::S(6.0f));
+            if (studied)
+                UI::DrawCheck(dl, center, UI::S(8.0f), U32(White));
+            else
+                dl->AddCircleFilled(center, UI::S(1.2f), U32(Ink));
+        }
+        Label(today ? "You studied today. Come back tomorrow!"
+            : streak == 0 ? "One lesson today gets it going." : "One lesson today keeps your streak alive.", 667, 325, 9.0f, Teal);
+    }
+
+    void Stats() {
+        const string values[3] = { std::to_string(CompletedLessons().size()), PercentText(AverageScore()),
+                                   PercentText(OverallPercent()) };
+        const char* const labels[3] = { "Lessons completed", "Average score", "Overall progress" };
+        for (int i = 0; i < 3; i++) {
+            const float x = 31.0f + 305.0f * i;
+            Box(x, 375, 287, 78, White, 8, true);
+            Label(values[i], x + 16, 401, 21.0f, Ink, Font::Bold);
+            Label(labels[i], x + 16, 430, 10.0f, Gray);
+        }
+    }
+
+    // Other started lessons first, then new ones. Finished ones are in Explore.
+    vector<Lesson> NextLessons(const vector<Lesson>& lessons, const vector<Lesson>& started) {
+        vector<Lesson> out(started.begin() + (started.empty() ? 0 : 1), started.end());
+        for (const Lesson& lesson : lessons)
+            if (!IsLessonStarted(lesson) && !IsLessonCompleted(lesson))
+                out.push_back(lesson);
+        if (out.size() > 3)
+            out.resize(3);
+        return out;
+    }
 }
 
 void StudyModeScreen(GLFWwindow* window) {
-    BasicScreen("StudyMode", window);
+    BeginStudentPage("StudyMode", window, SidebarItem::StudyMode);
 
-    ImVec2 win = ImGui::GetWindowSize();
-    const float sx = win.x / 1136.0f;
-    const float sy = win.y / 789.0f;
-    float s = sx < sy ? sx : sy;
-    if (s < 0.6f) s = 0.6f;
-    if (s > 2.0f) s = 2.0f;
+    std::function<void()> action;      // run at the end, because it can change the lists
+    if (PageHeader("Ready for your next discovery?",
+            "Welcome back, " + FirstName() + ". A little learning goes a long way.", true))
+        action = []() { ImportDeckAction(); };
 
-    ImGui::PushStyleColor(ImGuiCol_Text, kInk);
-    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const vector<Lesson> lessons = AllLessons();
+    const vector<Lesson> started = LessonsInProgress();
+    if (auto chosen = ContinueCard(started, !lessons.empty()))
+        action = chosen;
+    StreakCard();
+    Stats();
 
-    // ---------- Top bar (sidebar area stays empty) ----------
-    StBox(177 * sx, 0, win.x - 177 * sx, 60 * sy, kWhite, 0);
-    StBox(202 * sx, 14 * sy, 395 * sx, 30 * sy, kField, 6 * s);
-    StLabel("Search decks, cards, concepts...", 228 * sx, 22 * sy, 0.7f * s, kGray);
-    StLabel("Saved locally - Synced", 820 * sx, 22 * sy, 0.7f * s, kTeal);
-    StButton("+ New deck", 979 * sx, 14 * sy, 126 * sx, 31 * sy, kTeal, kWhite, 0.75f * s, 6 * s);
+    Label("Keep exploring", 31, 486, 14.5f, Ink, Font::Medium);
+    if (Link("Browse all lessons", 928, 487, true))
+        action = []() { SearchLessonsAction(""); };
 
-    // ---------- Title row ----------
-    StLabel("Ready for your next discovery?", 208 * sx, 86 * sy, 1.6f * s, kInk);
-    StLabel("Welcome back. A little learning goes a long way.", 208 * sx, 128 * sy, 0.75f * s, kGray);
-    StButton("Import deck", 971 * sx, 88 * sy, 134 * sx, 33 * sy, kWhite, kInk, 0.75f * s, 6 * s);
-
-    // ---------- Continue learning card ----------
-    StudyDeck cur = GetCurrentDeck();
-    StBox(208 * sx, 162 * sy, 597 * sx, 193 * sy, kSide, 10 * s);
-    StLabel("CONTINUE LEARNING", 228 * sx, 187 * sy, 0.55f * s, kSoft);
-    StLabel(cur.title.c_str(), 228 * sx, 212 * sy, 1.6f * s, kWhite);
-    std::string sub = "Card " + std::to_string(GetCurrentCard()) + " of " + std::to_string(cur.cards) +
-                      " - " + cur.desc;
-    StLabel(sub.c_str(), 228 * sx, 258 * sy, 0.72f * s, kSoft);
-    StBox(228 * sx, 288 * sy, 553 * sx, 4 * sy, ImVec4(0.93f, 0.93f, 0.90f, 1.0f), 2 * s);
-    StBox(228 * sx, 288 * sy, 553 * sx * cur.progress, 4 * sy, kTeal, 2 * s);
-    if (StButton("Resume learning >##resume", 228 * sx, 308 * sy, 174 * sx, 33 * sy,
-                 kAmber, kInk, 0.75f * s, 5 * s)) {
-        // continue this deck (Study engine later)
-    }
-    std::string done = std::to_string(static_cast<int>(cur.progress * 100)) + "% complete";
-    StLabelRight(done.c_str(), 781 * sx, 320 * sy, 0.65f * s, kSoft);
-
-    // ---------- Streak card ----------
-    StudyStats st = GetStats();
-    StBox(824 * sx, 162 * sy, 281 * sx, 193 * sy, kMint, 10 * s);
-    std::string streak = std::to_string(st.streakDays) + " days of curiosity";
-    StLabel(streak.c_str(), 843 * sx, 192 * sy, 1.1f * s, kInk);
-    StLabel("You are building a brilliant habit.", 843 * sx, 230 * sy, 0.7f * s, kGray);
-    for (int i = 0; i < 7; i++) {
-        const float bx = (843 + 35 * i) * sx;
-        const float by = 263 * sy;
-        const float bw = 28 * sx;
-        const float bh = 28 * sy;
-        const bool on = i < st.daysDoneThisWeek;
-        StBox(bx, by, bw, bh, on ? kTeal : kTrack, 5 * s);
-        if (on) {
-            ImVec2 p1(bx + bw * 0.27f, by + bh * 0.52f);
-            ImVec2 p2(bx + bw * 0.43f, by + bh * 0.68f);
-            ImVec2 p3(bx + bw * 0.73f, by + bh * 0.32f);
-            dl->AddLine(p1, p2, Col(kWhite), 2.0f * s);
-            dl->AddLine(p2, p3, Col(kWhite), 2.0f * s);
+    const vector<Lesson> next = NextLessons(lessons, started);
+    if (next.empty())
+        Label(lessons.empty() ? "Lessons you import show up here." : "Nothing new to start. Import a deck to keep going.",
+            31, 525, 11.0f, Gray);
+    for (int i = 0; i < (int)next.size(); i++) {
+        if (LessonCard(next[i], 31.0f + 305.0f * i, 513.0f)) {
+            const string course = next[i].course->id, deck = next[i].deck->id;
+            action = [course, deck]() { OpenLessonAction(course, deck); };
         }
     }
-    StLabel("One lesson today keeps your streak alive.", 843 * sx, 320 * sy, 0.62f * s, kTeal);
+    RecentlyCompleted(770);
 
-    // ---------- Three stat boxes ----------
-    const float statX[3] = {208.0f, 513.0f, 818.0f};
-    const std::string statValue[3] = {
-        std::to_string(st.lessonsCompleted),
-        std::to_string(st.averageScore) + "%",
-        std::to_string(st.overallProgress) + "%"};
-    const char* statLabel[3] = {"Lessons completed", "Average score", "Overall progress"};
-    for (int i = 0; i < 3; i++) {
-        StBox(statX[i] * sx, 375 * sy, 287 * sx, 77 * sy, kWhite, 8 * s, true);
-        StLabel(statValue[i].c_str(), (statX[i] + 16) * sx, 386 * sy, 1.5f * s, kInk);
-        StLabel(statLabel[i], (statX[i] + 16) * sx, 430 * sy, 0.65f * s, kGray);
-    }
-
-    // ---------- Keep exploring ----------
-    StLabel("Keep exploring", 208 * sx, 484 * sy, 1.0f * s, kInk);
-    if (StButton("Browse all lessons >##browse", 940 * sx, 480 * sy, 165 * sx, 24 * sy,
-                 kClear, kTeal, 0.65f * s, 4 * s)) {
-        // go to the Explore decks screen (navigation later)
-    }
-
-    std::vector<StudyDeck> decks = GetKeepExploring();
-    for (int i = 0; i < static_cast<int>(decks.size()) && i < 3; i++) {
-        if (DrawDeckCard(decks[i], i, statX[i] * sx, 513 * sy, sx, sy, s)) {
-            // open this deck (backend later)
-        }
-    }
-
-    // ---------- Recently completed ----------
-    std::string recent = "Recently completed:  ";
-    std::vector<std::string> list = GetRecentlyCompleted();
-    for (size_t i = 0; i < list.size(); i++) {
-        if (i > 0) recent += "   |   ";
-        recent += list[i];
-    }
-    StLabel(recent.c_str(), 208 * sx, 767 * sy, 0.6f * s, kGray);
-
-    ImGui::PopStyleColor();
-    EndBasicScreen();
+    if (action)
+        action();
+    EndStudentPage();
 }

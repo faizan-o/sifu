@@ -71,8 +71,10 @@ void LessonDesignSidebar() {
     SectionLabel(LessonStructure.c_str());
     Gap(2.0f);
     UI::Text(state.lesson.name, 18.0f, Font::Bold, Colors::PrimaryDarkColor, true);
-    UI::Text(CardCount(count) + " \xC2\xB7 " + state.lesson.category + " \xC2\xB7 " + state.lesson.level,
-        11.0f, Font::Regular, Colors::Gray, true);
+    string meta = CardCount(count);     // subject and level are optional
+    if (!state.lesson.category.empty()) meta += " \xC2\xB7 " + state.lesson.category;
+    if (!state.lesson.level.empty())    meta += " \xC2\xB7 " + state.lesson.level;
+    UI::Text(meta, 11.0f, Font::Regular, Colors::Gray, true);
     Gap(10.0f);
 
     if (FlatButton(AddNewCard.c_str(), ImVec2(ImGui::GetContentRegionAvail().x, S(36.0f)), ButtonKind::Soft))

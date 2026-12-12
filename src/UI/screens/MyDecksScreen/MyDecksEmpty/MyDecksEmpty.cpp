@@ -1,5 +1,6 @@
 /* MyDecksEmpty.cpp */
 #include "MyDecksEmpty.h"
+#include "../../../actions/DeckActions.h"
 #include "../../../components/shared/emptystate/EmptyState.h"
 #include "../../../components/shared/text/Text.h"
 #include "../../../components/shared/constants/MyDecksConstants.h"
@@ -25,8 +26,8 @@ void MyDecksEmpty()
 
     switch (EmptyState(data, ImVec2(start.x + padX, start.y), size))
     {
-    case EmptyStateAction::Primary:   /* TODO: create the first deck (needs storage, not built yet) */ break;
-    case EmptyStateAction::Secondary: /* TODO: import a deck (needs storage, not built yet)          */ break;
+    case EmptyStateAction::Primary:   NewDeckAction(); break;
+    case EmptyStateAction::Secondary: ImportDeckAction(); break;
     case EmptyStateAction::None:      break;
     }
 

@@ -24,3 +24,6 @@ packages/
 ./out
 ./out/*
 ./out/*/**
+
+# Decks made or imported while running the app
+/build/**/decks/

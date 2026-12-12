@@ -1,0 +1,595 @@
+Fractal 1
+// Built-in decks that ship with Fractal. Shown in Study Mode > Explore decks.
+
+#Begin Course "Programming Fundamentals"
+num_modules = 7
+course_id = 5b0e7c9a2f41d863
+category = Computer Science
+level = Beginner
+author = Fractal
+description = Learn to program in C++, one concept at a time.
+created = 2026-12-10T00:00:00Z
+modified = 2026-12-10T00:00:00Z
+next_id = 80
+
+    #Begin Module "Basics"
+    num_decks = 1
+    module_id = m1
+
+        #Begin Deck "C++ Foundations"
+        num_cards = 7
+        deck_id = d2
+        description = Your first steps in programming.
+        icon = int
+
+            #Begin Card "What is programming?"
+            card_id = c3
+            type = explanation
+            heading = What is programming?
+            body = A program is a list of exact instructions for a computer.\nProgramming is writing those instructions in a language the computer can run, like C++.
+            #End Card
+
+            #Begin Card "Setting up an IDE"
+            card_id = c4
+            type = explanation
+            heading = Setting up an IDE
+            body = An IDE (Integrated Development Environment) is where you write, build and run code.\nVisual Studio, Code::Blocks and VS Code with a compiler all work for C++.
+            #End Card
+
+            #Begin Card "Structure of a C++ program"
+            card_id = c5
+            type = ordering
+            heading = Structure of a C++ program
+            instructions = Put the parts of a simple program in the order they appear.
+            item = #include <iostream>
+            item = using namespace std;
+            item = int main() {
+            item = cout << "Hello";
+            item = return 0; }
+            allow_retry = true
+            #End Card
+
+            #Begin Card "Variables"
+            card_id = c6
+            type = explanation
+            heading = Variables
+            body = A variable is a named box in memory that holds a value.\nint age = 18; makes a box called age and puts 18 in it.
+            #End Card
+
+            #Begin Card "Data types"
+            card_id = c7
+            type = explanation
+            heading = Data types
+            body = The type says what a variable can hold:\nint for whole numbers, double for decimals, char for one character, bool for true or false.
+            #End Card
+
+            #Begin Card "Input and output (cin, cout)"
+            card_id = c8
+            type = explanation
+            heading = Input and output
+            body = cout << prints to the screen.\ncin >> reads what the user types into a variable.
+            #End Card
+
+            #Begin Card "Check: pick the type"
+            card_id = c9
+            type = mcq
+            question = Which type should store a person's age?
+            option = correct | int
+            option = wrong | double
+            option = wrong | char
+            option = wrong | bool
+            explanation = Age is a whole number, so int is the natural choice.
+            allow_multiple = false
+            show_explanation = true
+            shuffle = true
+            #End Card
+
+        #End Deck
+
+    #End Module
+
+    #Begin Module "Logic"
+    num_decks = 1
+    module_id = m10
+
+        #Begin Deck "Operators & Algorithms"
+        num_cards = 6
+        deck_id = d11
+        description = Calculate, then plan your solution.
+        icon = + %
+
+            #Begin Card "Arithmetic operators and modulo"
+            card_id = c12
+            type = explanation
+            heading = Arithmetic operators
+            body = + - * / do what you expect. % (modulo) gives the remainder: 7 % 3 is 1.\nDividing two ints drops the fraction: 7 / 2 is 3.
+            #End Card
+
+            #Begin Card "Expressions and precedence"
+            card_id = c13
+            type = explanation
+            heading = Expressions and precedence
+            body = * / and % are worked out before + and -.\n2 + 3 * 4 is 14. Use brackets to change the order: (2 + 3) * 4 is 20.
+            #End Card
+
+            #Begin Card "What is an algorithm?"
+            card_id = c14
+            type = explanation
+            heading = What is an algorithm?
+            body = An algorithm is a step-by-step plan that solves a problem.\nPlan the steps first, then turn them into code.
+            #End Card
+
+            #Begin Card "Flowcharts"
+            card_id = c15
+            type = explanation
+            heading = Flowcharts
+            body = A flowchart draws an algorithm with shapes:\novals for start and end, boxes for steps, diamonds for decisions.
+            #End Card
+
+            #Begin Card "Pseudocode"
+            card_id = c16
+            type = explanation
+            heading = Pseudocode
+            body = Pseudocode writes the steps in plain words, close to code but without exact syntax.\nIt is a quick way to plan before you program.
+            #End Card
+
+            #Begin Card "Check: modulo"
+            card_id = c17
+            type = mcq
+            question = What is 17 % 5?
+            option = wrong | 3
+            option = correct | 2
+            option = wrong | 3.4
+            option = wrong | 5
+            explanation = 17 = 3 * 5 + 2, so the remainder is 2.
+            allow_multiple = false
+            show_explanation = true
+            shuffle = true
+            #End Card
+
+        #End Deck
+
+    #End Module
+
+    #Begin Module "Control"
+    num_decks = 2
+    module_id = m18
+
+        #Begin Deck "Decision Making"
+        num_cards = 6
+        deck_id = d19
+        description = Teach your program to choose.
+        icon = if
+
+            #Begin Card "Control structures"
+            card_id = c20
+            type = explanation
+            heading = Control structures
+            body = Programs run top to bottom unless something changes the flow.\nDecisions choose a path; loops repeat one.
+            #End Card
+
+            #Begin Card "if and else"
+            card_id = c21
+            type = explanation
+            heading = if and else
+            body = if (condition) runs its block only when the condition is true.\nelse runs when it is false.
+            #End Card
+
+            #Begin Card "else if ladders"
+            card_id = c22
+            type = explanation
+            heading = else if ladders
+            body = Chain checks with else if. The first true condition wins and the rest are skipped.
+            #End Card
+
+            #Begin Card "The switch statement"
+            card_id = c23
+            type = explanation
+            heading = The switch statement
+            body = switch compares one value against several case labels.\nEnd each case with break, or it falls through to the next one.
+            #End Card
+
+            #Begin Card "The ternary operator"
+            card_id = c24
+            type = explanation
+            heading = The ternary operator
+            body = condition ? a : b gives a when the condition is true, otherwise b.\nint bigger = (x > y) ? x : y;
+            #End Card
+
+            #Begin Card "Check: else if"
+            card_id = c25
+            type = mcq
+            question = x is 15. Which branch runs?  if (x > 20) A  else if (x > 10) B  else C
+            option = wrong | A
+            option = correct | B
+            option = wrong | C
+            option = wrong | B and C
+            explanation = 15 > 20 is false, 15 > 10 is true, so B runs and the ladder stops.
+            allow_multiple = false
+            show_explanation = true
+            shuffle = false
+            #End Card
+
+        #End Deck
+
+        #Begin Deck "Loops"
+        num_cards = 6
+        deck_id = d26
+        description = Repeat work without repeating code.
+        icon = for
+
+            #Begin Card "Repetition structures"
+            card_id = c27
+            type = explanation
+            heading = Repetition structures
+            body = A loop repeats a block of code while a condition stays true.
+            #End Card
+
+            #Begin Card "for, while and do-while"
+            card_id = c28
+            type = explanation
+            heading = for, while and do-while
+            body = for is best when you know how many times to repeat.\nwhile checks first; do-while runs once, then checks.
+            #End Card
+
+            #Begin Card "Nested loops"
+            card_id = c29
+            type = explanation
+            heading = Nested loops
+            body = A loop inside a loop. The inner loop runs completely for every turn of the outer one.
+            #End Card
+
+            #Begin Card "break and continue"
+            card_id = c30
+            type = explanation
+            heading = break and continue
+            body = break leaves the loop at once.\ncontinue skips to the next turn.
+            #End Card
+
+            #Begin Card "Printing patterns"
+            card_id = c31
+            type = ordering
+            heading = Printing a triangle of stars
+            instructions = Order the steps of a loop that prints rows of stars.
+            item = Start the outer loop for each row
+            item = Start the inner loop for each star in the row
+            item = Print one star
+            item = After the inner loop, print a new line
+            allow_retry = true
+            #End Card
+
+            #Begin Card "Check: do-while"
+            card_id = c32
+            type = mcq
+            question = Which loop always runs its body at least once?
+            option = wrong | for
+            option = wrong | while
+            option = correct | do-while
+            explanation = do-while checks its condition after the body, so the body runs once first.
+            allow_multiple = false
+            show_explanation = true
+            shuffle = true
+            #End Card
+
+        #End Deck
+
+    #End Module
+
+    #Begin Module "Functions"
+    num_decks = 1
+    module_id = m33
+
+        #Begin Deck "Functions"
+        num_cards = 7
+        deck_id = d34
+        description = Break big problems into small parts.
+        icon = f()
+
+            #Begin Card "Why use functions?"
+            card_id = c35
+            type = explanation
+            heading = Why use functions?
+            body = A function names a piece of work so you can reuse it.\nSmaller pieces are easier to read, test and fix.
+            #End Card
+
+            #Begin Card "Library vs user-defined"
+            card_id = c36
+            type = explanation
+            heading = Library vs user-defined
+            body = Library functions come with C++, like sqrt() and pow().\nUser-defined functions are the ones you write.
+            #End Card
+
+            #Begin Card "Definitions and use"
+            card_id = c37
+            type = explanation
+            heading = Definitions and use
+            body = int square(int n) { return n * n; }\nThe return type, name and parameters come first, then the body.
+            #End Card
+
+            #Begin Card "Function prototypes"
+            card_id = c38
+            type = explanation
+            heading = Function prototypes
+            body = A prototype declares a function before main: int square(int n);\nThe full definition can then come later in the file.
+            #End Card
+
+            #Begin Card "Scope of variables"
+            card_id = c39
+            type = explanation
+            heading = Scope of variables
+            body = A variable made inside a function only exists inside it (local scope).\nGlobal variables are visible everywhere, so use them sparingly.
+            #End Card
+
+            #Begin Card "Function calls"
+            card_id = c40
+            type = explanation
+            heading = Function calls
+            body = Calling square(4) jumps into the function with n = 4, runs it, and comes back with 16.
+            #End Card
+
+            #Begin Card "Check: return value"
+            card_id = c41
+            type = mcq
+            question = What does square(3) return if square returns n * n?
+            option = wrong | 6
+            option = correct | 9
+            option = wrong | 3
+            explanation = 3 * 3 is 9.
+            allow_multiple = false
+            show_explanation = true
+            shuffle = true
+            #End Card
+
+        #End Deck
+
+    #End Module
+
+    #Begin Module "Data"
+    num_decks = 2
+    module_id = m42
+
+        #Begin Deck "Arrays & Recursion"
+        num_cards = 7
+        deck_id = d43
+        description = Store lists and solve by repeating.
+        icon = [ ]
+
+            #Begin Card "Arrays"
+            card_id = c44
+            type = explanation
+            heading = Arrays
+            body = An array holds many values of one type in a row: int marks[5];\nIndexes start at 0, so the last one is marks[4].
+            #End Card
+
+            #Begin Card "Searching"
+            card_id = c45
+            type = explanation
+            heading = Searching
+            body = Linear search checks each element in turn.\nBinary search halves a sorted array each step, so it is much faster.
+            #End Card
+
+            #Begin Card "Sorting"
+            card_id = c46
+            type = explanation
+            heading = Sorting
+            body = Sorting puts values in order. Bubble sort swaps neighbours that are in the wrong order until none are.
+            #End Card
+
+            #Begin Card "Recursion"
+            card_id = c47
+            type = explanation
+            heading = Recursion
+            body = A recursive function calls itself on a smaller problem.\nIt needs a base case that stops the calls.
+            #End Card
+
+            #Begin Card "Multidimensional arrays"
+            card_id = c48
+            type = explanation
+            heading = Multidimensional arrays
+            body = int grid[3][4]; is 3 rows of 4 values. Use two indexes: grid[row][col].
+            #End Card
+
+            #Begin Card "Matrix algebra with 2D arrays"
+            card_id = c49
+            type = explanation
+            heading = Matrix algebra with 2D arrays
+            body = Add two matrices by adding matching cells with two nested loops.\nMultiplying needs a third loop for the running sum.
+            #End Card
+
+            #Begin Card "Check: last index"
+            card_id = c50
+            type = mcq
+            question = int a[10]; What is the index of the last element?
+            option = wrong | 10
+            option = correct | 9
+            option = wrong | 11
+            explanation = Indexes start at 0, so 10 elements go from 0 to 9.
+            allow_multiple = false
+            show_explanation = true
+            shuffle = true
+            #End Card
+
+        #End Deck
+
+        #Begin Deck "Strings & Enums"
+        num_cards = 5
+        deck_id = d51
+        description = Work with text and named values.
+        icon = abc
+
+            #Begin Card "Character arrays"
+            card_id = c52
+            type = explanation
+            heading = Character arrays
+            body = A C-style string is a char array ending in '\\0': char name[6] = "Fatma";
+            #End Card
+
+            #Begin Card "Strings"
+            card_id = c53
+            type = explanation
+            heading = Strings
+            body = std::string grows as needed and can be joined with +.\nname.length() gives its size.
+            #End Card
+
+            #Begin Card "Text processing with libraries"
+            card_id = c54
+            type = explanation
+            heading = Text processing with libraries
+            body = <cstring> and <string> give you functions to copy, compare, search and cut text.
+            #End Card
+
+            #Begin Card "Enums"
+            card_id = c55
+            type = explanation
+            heading = Enums
+            body = An enum gives names to a set of values: enum Day { Mon, Tue, Wed };\nThe names make code easier to read than bare numbers.
+            #End Card
+
+            #Begin Card "Check: string size"
+            card_id = c56
+            type = mcq
+            question = Which call gives the number of characters in a std::string s?
+            option = correct | s.length()
+            option = wrong | sizeof(s)
+            option = wrong | s.count()
+            explanation = length() (or size()) returns the number of characters.
+            allow_multiple = false
+            show_explanation = true
+            shuffle = true
+            #End Card
+
+        #End Deck
+
+    #End Module
+
+    #Begin Module "Memory"
+    num_decks = 1
+    module_id = m57
+
+        #Begin Deck "Pointers & Memory"
+        num_cards = 6
+        deck_id = d58
+        description = See how your program uses memory.
+        icon = *p
+
+            #Begin Card "Introduction to pointers"
+            card_id = c59
+            type = explanation
+            heading = Introduction to pointers
+            body = A pointer stores the address of another variable, not a value.
+            #End Card
+
+            #Begin Card "Definitions, initialization, operators"
+            card_id = c60
+            type = explanation
+            heading = Pointer operators
+            body = int* p = &x; makes p point at x.\n& gives an address, * follows the pointer to the value.
+            #End Card
+
+            #Begin Card "Pointer arithmetic"
+            card_id = c61
+            type = explanation
+            heading = Pointer arithmetic
+            body = p + 1 moves to the next element of the pointer's type, not the next byte.
+            #End Card
+
+            #Begin Card "Dynamic memory allocation"
+            card_id = c62
+            type = explanation
+            heading = Dynamic memory allocation
+            body = new makes memory while the program runs: int* a = new int[n];\nFree it with delete[] a; when you are done.
+            #End Card
+
+            #Begin Card "Pointers and arrays"
+            card_id = c63
+            type = explanation
+            heading = Pointers and arrays
+            body = An array's name works like a pointer to its first element, so a[i] is the same as *(a + i).
+            #End Card
+
+            #Begin Card "Check: address-of"
+            card_id = c64
+            type = mcq
+            question = Which operator gives the address of a variable?
+            option = correct | &
+            option = wrong | *
+            option = wrong | ->
+            explanation = &x is the address of x. * follows a pointer to its value.
+            allow_multiple = false
+            show_explanation = true
+            shuffle = true
+            #End Card
+
+        #End Deck
+
+    #End Module
+
+    #Begin Module "Files"
+    num_decks = 1
+    module_id = m65
+
+        #Begin Deck "Structures & Files"
+        num_cards = 6
+        deck_id = d66
+        description = Group data, then save and load it.
+        icon = { }
+
+            #Begin Card "Structures (part 1)"
+            card_id = c67
+            type = explanation
+            heading = Structures
+            body = A struct groups related values under one name:\nstruct Student { string name; int age; };
+            #End Card
+
+            #Begin Card "Structures (part 2)"
+            card_id = c68
+            type = explanation
+            heading = Using structures
+            body = Reach the members with a dot: s.name. Arrays of structs hold many records.
+            #End Card
+
+            #Begin Card "Basic file handling"
+            card_id = c69
+            type = explanation
+            heading = Basic file handling
+            body = <fstream> gives ifstream to read files and ofstream to write them.\nAlways check that the file opened.
+            #End Card
+
+            #Begin Card "Reading from a file"
+            card_id = c70
+            type = explanation
+            heading = Reading from a file
+            body = ifstream in("data.txt");\nwhile (in >> value) reads values until the file ends.
+            #End Card
+
+            #Begin Card "Writing to a file"
+            card_id = c71
+            type = ordering
+            heading = Writing to a file
+            instructions = Put the steps of saving data to a file in order.
+            item = #include <fstream>
+            item = Open the file with ofstream
+            item = Check the file opened
+            item = Write the data with <<
+            item = Close the file
+            allow_retry = true
+            #End Card
+
+            #Begin Card "Check: reading"
+            card_id = c72
+            type = mcq
+            question = Which class reads from a file?
+            option = correct | ifstream
+            option = wrong | ofstream
+            option = wrong | iostream
+            explanation = The i in ifstream stands for input.
+            allow_multiple = false
+            show_explanation = true
+            shuffle = true
+            #End Card
+
+        #End Deck
+
+    #End Module
+
+#End Course

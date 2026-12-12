@@ -10,10 +10,34 @@
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\parser\CourseTokenizer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\DeckFolders.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\DeckStorage.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Evaluator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Progress.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\writer\CourseWriter.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\router\router.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\Application.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\actions\DeckActions.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\decks\DeckCard\DeckCard.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\buttons\Button.cpp">
@@ -22,10 +46,28 @@
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\card\Card.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\emptystate\EmptyState.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\fonts\Font.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\icon\Icon.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\image\Image.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\navitem\NavItem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\pagination\Pagination.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\panel\Panel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\plot\PlotThumbnail.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\tag\Tag.cpp">
@@ -47,6 +89,21 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\standalone\lesson-design-sidebar\LessonDesignSidebar.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\student\StudentWidgets.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\data\DeckData.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\dialogs\Dialog.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\dialogs\FileDialog.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\dialogs\SettingsDialog.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\BasicScreen.cpp">
@@ -73,6 +130,21 @@
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\LessonDesigner\TextDesigner.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksEmpty\MyDecksEmpty.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksFooter\MyDecksFooter.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksGrid\MyDecksGrid.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksHeader\MyDecksHeader.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksScreen.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\OnBoardingScreen\MainSection\HeroTextSection.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -86,6 +158,30 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\OnBoardingScreen\OnBoardingScreen.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\deck_library\DeckLibraryScreen.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\explore_decks\ExploreDecksScreen.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\lesson\LessonPlayer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\lesson\LessonScreen.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\progress\ProgressScreen.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\shell\Sidebar\Sidebar.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\shell\TopBar\TopBar.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\study_mode\StudyModeScreen.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -102,10 +198,37 @@
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\parser\CourseTokenizer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\DeckFolders.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\DeckStorage.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Evaluator.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Progress.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\writer\CourseWriter.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\router\router.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\types\types.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\Application.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\actions\DeckActions.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\decks\DeckAction.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\decks\DeckCard\DeckCard.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\buttons\Button.h">
@@ -120,10 +243,34 @@
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\constants\Constants.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\constants\MyDecksConstants.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\emptystate\EmptyState.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\fonts\Font.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\icon\Icon.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\image\Image.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\layout\Space.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\navitem\NavItem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\pagination\Pagination.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\panel\Panel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\plot\PlotThumbnail.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\tag\Tag.h">
@@ -147,6 +294,21 @@
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\standalone\lesson-design-sidebar\LessonDesignSidebar.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\student\StudentWidgets.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\data\DeckData.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\dialogs\Dialog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\dialogs\FileDialog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\dialogs\SettingsDialog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\BasicScreen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -154,6 +316,21 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\LessonDesigner\LessonDesigner.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksEmpty\MyDecksEmpty.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksFooter\MyDecksFooter.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksGrid\MyDecksGrid.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksHeader\MyDecksHeader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksScreen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\OnBoardingScreen\MainSection\MainSection.h">
@@ -166,6 +343,30 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\OnBoardingScreen\OnBoardingScreen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\deck_library\DeckLibraryScreen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\explore_decks\ExploreDecksScreen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\lesson\LessonPlayer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\lesson\LessonScreen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\progress\ProgressScreen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\shell\Sidebar\Sidebar.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\shell\TopBar\TopBar.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\study_mode\StudyModeScreen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

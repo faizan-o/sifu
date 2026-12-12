@@ -260,6 +260,7 @@ namespace UI {
         case ButtonKind::Primary: bg = Colors::PrimaryLightColor;      fg = Colors::White; break;
         case ButtonKind::Soft:    bg = Colors::PrimaryLightBackground; fg = Colors::PrimaryLightColor; break;
         case ButtonKind::Neutral: bg = Colors::Neutral;                fg = Colors::PrimaryDarkColor; break;
+        case ButtonKind::Accent:  bg = Colors::Secondary;              fg = Colors::PrimaryDarkColor; break;
         case ButtonKind::Outline:
         default:                  bg = Colors::White;                  fg = Colors::PrimaryDarkColor; border = Colors::FieldBorder; break;
         }

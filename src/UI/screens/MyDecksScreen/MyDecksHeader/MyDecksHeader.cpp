@@ -1,5 +1,6 @@
 /* MyDecksHeader.cpp */
 #include "MyDecksHeader.h"
+#include "../../../actions/DeckActions.h"
 #include "../../../components/shared/buttons/Button.h"
 #include "../../../components/shared/text/Text.h"
 #include "../../../components/shared/constants/Colors.h"
@@ -30,14 +31,14 @@ void MyDecksHeader()
     ImGui::SetCursorPos(ImVec2(x, y));
     if (Button(Constants::CreateDeckLabel.c_str(), ButtonStyle::Primary, createSize, 0.68f))
     {
-        // TODO: create a deck (needs storage, not built yet)
+        NewDeckAction();
     }
 
     x -= gap + importSize.x;
     ImGui::SetCursorPos(ImVec2(x, y));
     if (Button(Constants::ImportDeckLabel.c_str(), ButtonStyle::White, importSize, 0.68f))
     {
-        // TODO: import a deck file (needs storage, not built yet)
+        ImportDeckAction();
     }
 
     // reserve the space of this section

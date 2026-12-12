@@ -134,7 +134,7 @@ exit /b %1
 if %errorlevel% neq 0 goto :VCEnd</Command>
     </PostBuildEvent>
     <Link>
-      <AdditionalDependencies>Debug\imgui.lib;Debug\glad.lib;vendor\glfw\src\Debug\glfw3.lib;opengl32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>Debug\imgui.lib;Debug\glad.lib;vendor\glfw\src\Debug\glfw3.lib;opengl32.lib;comdlg32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <DataExecutionPrevention></DataExecutionPrevention>
@@ -202,7 +202,7 @@ exit /b %1
 if %errorlevel% neq 0 goto :VCEnd</Command>
     </PostBuildEvent>
     <Link>
-      <AdditionalDependencies>Release\imgui.lib;Release\glad.lib;vendor\glfw\src\Release\glfw3.lib;opengl32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>Release\imgui.lib;Release\glad.lib;vendor\glfw\src\Release\glfw3.lib;opengl32.lib;comdlg32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <DataExecutionPrevention></DataExecutionPrevention>
@@ -270,7 +270,7 @@ exit /b %1
 if %errorlevel% neq 0 goto :VCEnd</Command>
     </PostBuildEvent>
     <Link>
-      <AdditionalDependencies>MinSizeRel\imgui.lib;MinSizeRel\glad.lib;vendor\glfw\src\MinSizeRel\glfw3.lib;opengl32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>MinSizeRel\imgui.lib;MinSizeRel\glad.lib;vendor\glfw\src\MinSizeRel\glfw3.lib;opengl32.lib;comdlg32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <DataExecutionPrevention></DataExecutionPrevention>
@@ -337,7 +337,7 @@ exit /b %1
 if %errorlevel% neq 0 goto :VCEnd</Command>
     </PostBuildEvent>
     <Link>
-      <AdditionalDependencies>RelWithDebInfo\imgui.lib;RelWithDebInfo\glad.lib;vendor\glfw\src\RelWithDebInfo\glfw3.lib;opengl32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>RelWithDebInfo\imgui.lib;RelWithDebInfo\glad.lib;vendor\glfw\src\RelWithDebInfo\glfw3.lib;opengl32.lib;comdlg32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <DataExecutionPrevention></DataExecutionPrevention>
@@ -419,20 +419,51 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\parser\CourseParser.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\parser\CourseTokenizer.cpp" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\parser\CourseTokenizer.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\DeckFolders.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\DeckFolders.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\DeckStorage.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\DeckStorage.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Evaluator.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Evaluator.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Progress.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Progress.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\writer\CourseWriter.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\writer\CourseWriter.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\main.cpp" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\router\router.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\router\router.h" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\types\types.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\Application.cpp" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\Application.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\actions\DeckActions.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\actions\DeckActions.h" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\decks\DeckAction.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\decks\DeckCard\DeckCard.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\decks\DeckCard\DeckCard.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\buttons\Button.cpp" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\buttons\Button.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\card\Card.cpp" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\card\Card.h" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\constants\Colors.h" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\constants\Constants.h" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\constants\MyDecksConstants.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\emptystate\EmptyState.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\emptystate\EmptyState.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\fonts\Font.cpp" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\fonts\Font.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\icon\Icon.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\icon\Icon.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\image\Image.cpp" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\image\Image.h" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\layout\Space.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\navitem\NavItem.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\navitem\NavItem.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\pagination\Pagination.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\pagination\Pagination.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\panel\Panel.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\panel\Panel.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\plot\PlotThumbnail.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\plot\PlotThumbnail.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\tag\Tag.cpp" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\tag\Tag.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\shared\text\Text.cpp" />
@@ -447,6 +478,16 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\standalone\lesson-design-layout\LessonDesignLayout.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\standalone\lesson-design-sidebar\LessonDesignSidebar.cpp" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\standalone\lesson-design-sidebar\LessonDesignSidebar.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\student\StudentWidgets.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\components\student\StudentWidgets.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\data\DeckData.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\data\DeckData.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\dialogs\Dialog.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\dialogs\Dialog.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\dialogs\FileDialog.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\dialogs\FileDialog.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\dialogs\SettingsDialog.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\dialogs\SettingsDialog.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\BasicScreen.cpp" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\BasicScreen.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\LessonDesigner\CardTypePicker.cpp" />
@@ -458,6 +499,16 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\LessonDesigner\OrderingDesigner.cpp" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\LessonDesigner\PropertiesPanel.cpp" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\LessonDesigner\TextDesigner.cpp" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksEmpty\MyDecksEmpty.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksEmpty\MyDecksEmpty.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksFooter\MyDecksFooter.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksFooter\MyDecksFooter.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksGrid\MyDecksGrid.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksGrid\MyDecksGrid.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksHeader\MyDecksHeader.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksHeader\MyDecksHeader.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksScreen.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\MyDecksScreen\MyDecksScreen.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\OnBoardingScreen\MainSection\HeroTextSection.cpp" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\OnBoardingScreen\MainSection\MainSection.cpp" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\OnBoardingScreen\MainSection\MainSection.h" />
@@ -467,6 +518,22 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\OnBoardingScreen\OnBoardingHeader\OnBoardingHeader.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\OnBoardingScreen\OnBoardingScreen.cpp" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\OnBoardingScreen\OnBoardingScreen.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\deck_library\DeckLibraryScreen.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\deck_library\DeckLibraryScreen.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\explore_decks\ExploreDecksScreen.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\explore_decks\ExploreDecksScreen.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\lesson\LessonPlayer.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\lesson\LessonPlayer.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\lesson\LessonScreen.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\lesson\LessonScreen.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\progress\ProgressScreen.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\progress\ProgressScreen.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\shell\Sidebar\Sidebar.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\shell\Sidebar\Sidebar.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\shell\TopBar\TopBar.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\shell\TopBar\TopBar.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\study_mode\StudyModeScreen.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\study_mode\StudyModeScreen.h" />
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>

@@ -18,6 +18,10 @@
 // The newest format version this code can read.
 constexpr int FractalFormatVersion = 1;
 
+// Ids given to answer options and ordering items when a file is read (they are not
+// saved). Saved ids (modules, decks, cards) stay far below this.
+constexpr int OptionIdBase = 1000000;
+
 // `baseDir` is the folder of the course file; relative #RegisterAsset paths
 // are resolved against it and checked to exist. Pass "" to skip that check.
 // Returns true when there were no errors.

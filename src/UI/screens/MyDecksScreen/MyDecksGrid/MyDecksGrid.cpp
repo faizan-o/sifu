@@ -1,5 +1,6 @@
 /* MyDecksGrid.cpp */
 #include "MyDecksGrid.h"
+#include "../../../actions/DeckActions.h"
 #include "../../../components/decks/DeckCard/DeckCard.h"
 #include "../../../components/shared/text/Text.h"
 #include "../../../components/shared/constants/MyDecksConstants.h"
@@ -7,7 +8,7 @@
 #include <algorithm>
 #include <imgui.h>
 
-void MyDecksGrid()
+void MyDecksGrid(int page)
 {
     const float k = TextScale();
     const ImVec2 start = ImGui::GetCursorPos();
@@ -23,8 +24,9 @@ void MyDecksGrid()
     const int columns = std::clamp(static_cast<int>((usable + gap) / (minCardW + gap)), 1, Constants::DeckGridMaxColumns);
     const float cardW = (usable - gap * (columns - 1)) / columns;
 
-    const std::vector<DeckData>& decks = MockDecks();
-    const int count = static_cast<int>(decks.size());
+    const std::vector<DeckData> decks = MyDecks();
+    const int first = (page - 1) * Constants::DecksPerPage;
+    const int count = std::clamp(static_cast<int>(decks.size()) - first, 0, Constants::DecksPerPage);
     const int rows = (count + columns - 1) / columns;
 
     for (int i = 0; i < count; i++)
@@ -33,13 +35,14 @@ void MyDecksGrid()
         const int col = i % columns;
         const ImVec2 pos(start.x + padX + col * (cardW + gap), start.y + row * (cardH + gap));
 
-        const DeckAction action = DeckCard(i, decks[i], pos, ImVec2(cardW, cardH));
+        const DeckData& deck = decks[first + i];
+        const DeckAction action = DeckCard(i, deck, pos, ImVec2(cardW, cardH));
         switch (action)
         {
-        case DeckAction::Open:   /* TODO: open the deck   */ break;
-        case DeckAction::Edit:   /* TODO: edit the deck   */ break;
-        case DeckAction::Export: /* TODO: export the deck */ break;
-        case DeckAction::Delete: /* TODO: delete the deck */ break;
+        case DeckAction::Open:
+        case DeckAction::Edit:   OpenDeckAction(deck.path); break;
+        case DeckAction::Export: ExportDeckAction(deck.path); break;
+        case DeckAction::Delete: DeleteDeckAction(deck.path, deck.title); break;
         case DeckAction::None:   break;
         }
     }

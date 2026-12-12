@@ -2,4 +2,4 @@
 #pragma once
 
 // "6 of 24 decks" on the left, page switcher on the right.
-void MyDecksFooter();
+void MyDecksFooter(int& page);

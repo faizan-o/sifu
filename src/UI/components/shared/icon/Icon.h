@@ -8,6 +8,11 @@ enum class IconType {
     Decks,
     Design,
     Study,
+    Dashboard,
+    Explore,
+    Progress,
+    Settings,
+    Search,
     ChevronLeft,
     ChevronRight
 };

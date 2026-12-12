@@ -2,6 +2,7 @@
 
 #include "LessonDesigner.h"
 #include "DesignerState.h"
+#include "../../actions/DeckActions.h"
 #include "../../components/standalone/lesson-design-layout/LessonDesignLayout.h"
 #include "../../components/standalone/designer-widgets/DesignerWidgets.h"
 
@@ -15,7 +16,7 @@ namespace {
         const ImGuiIO& io = ImGui::GetIO();
 
         if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_S))
-            MarkSaved();
+            SaveDesignerDeck();
 
         // While typing, Ctrl+Z belongs to the text field.
         if (io.WantTextInput)
@@ -102,11 +103,10 @@ void DesignerFooter(const char* previewLabel) {
 
     Gap(10.0f);
 
-    if (FlatButton(previewLabel, ImVec2(buttonW, buttonH), ButtonKind::Outline)) {
-        // TODO: open the learner preview for this card
-    }
+    if (FlatButton(previewLabel, ImVec2(buttonW, buttonH), ButtonKind::Outline))
+        PreviewDeckAction(Designer().selected);
 
     ImGui::SameLine(startX + width - buttonW);
     if (FlatButton("Save changes", ImVec2(buttonW, buttonH), ButtonKind::Primary))
-        MarkSaved();
+        SaveDesignerDeck();
 }

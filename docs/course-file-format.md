@@ -179,6 +179,7 @@ Children: Decks.
 | `num_cards` | integer | yes | |
 | `deck_id` | id | yes | `d` + number |
 | `description` | text | no | |
+| `icon` | text | no | A few characters shown on the course tile, e.g. `if` or `*p` |
 
 Children: Cards, in the order learners see them.
 
@@ -204,7 +205,7 @@ Children: Cards, in the order learners see them.
 | Key | Type | Notes |
 |---|---|---|
 | `heading` | text | |
-| `body` | text | Multi-line using `\n` |
+| `body` | text | Multi-line using `\n`. With several lines, the first is shown as an introduction. A line starting with `Key idea:` and everything after it gets its own section. |
 | `image` | text | Optional. A path registered with `#RegisterAsset`, written exactly the same way. |
 
 **`mcq`** (multiple choice)
@@ -416,6 +417,35 @@ How blocks map to `src/types/types.h`:
 | Module | `TModule` (`id`, `title`, `description`, `decks`) |
 | Deck | `TDeck`, another name for `TLesson`, which the Lesson Designer edits. `name` is the deck title, and `id` the `deck_id`. |
 | Card | `TCard`. `title` is the quoted Card title, and `id` the number in `c<n>`. |
-| `option` / `item` | `TCard::options` / `TCard::items`. Their ids are not saved in the file. The loader numbers them freshly, above every id in the file. |
+| `option` / `item` | `TCard::options` / `TCard::items`. Their ids are not saved in the file. The loader numbers them from `OptionIdBase` (1000000) up, so loading never moves `next_id`. |
 | `layout`, `background` | `TCard::layout`, `TCard::background`, stored as the index of the matching designer dropdown entry |
 | `#RegisterAsset` | `TAsset`. `path` is the path as written, which cards refer to. `resolvedPath` is the path to open. |
+
+### Where files are kept
+
+Next to `Sifu.exe`. Missing folders and `evaluator.fractal` are created when the program starts.
+
+| Path | Holds |
+|---|---|
+| `decks/created/` | One course file per deck made in the Lesson Designer, named after the deck |
+| `decks/study/` | Imported course files, copied unchanged |
+| `decks/study/evaluator.fractal` | The `course_id` of every course being taken, last opened at the bottom |
+| `decks/study/progress.fractal` | What the student did: finished cards, first answers, scores, study time per day, name and weekly goal |
+| `decks/study/images/...` | Images of imported courses, copied along with them |
+
+```
+Fractal 1
+// Courses currently being taken, last opened at the bottom.
+
+#Begin Evaluator "Courses in progress"
+course_id = 5b0e7c9a2f41d863
+#End Evaluator
+```
+
+| Code | Job |
+|---|---|
+| `src/backend/writer/CourseWriter` | Turns a `TCourse` back into text. Writes `<file>.tmp` first, then replaces the file. |
+| `src/backend/storage/DeckFolders` | Finds and creates the folders |
+| `src/backend/storage/DeckStorage` | Create, save, delete, export and import |
+| `src/backend/storage/Evaluator` | Reads and changes `evaluator.fractal`. Only `course_id` lines are touched. |
+| `src/backend/storage/Progress` | Reads and writes `progress.fractal`. `LessonScore()` is the only place a score is worked out. |

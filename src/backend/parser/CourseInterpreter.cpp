@@ -541,6 +541,8 @@ namespace {
         void DeckProperty(const Token& token) {
             if (token.text == "description")
                 CurrentDeck().description = token.value;
+            else if (token.text == "icon")
+                CurrentDeck().icon = token.value;
         }
 
         void CardProperty(Frame& f, const Token& token) {
@@ -645,17 +647,20 @@ namespace {
                 }
             }
 
-            // Answer options and ordering items are not saved with ids; give them fresh
-            // ones above every id in the file, then keep counting from there.
+            // next_id must be above every id in the file.
             int next = m_Course.nextId;
             if (next <= m_MaxIdNumber)
                 next = m_MaxIdNumber + 1;
 
+            // Answer options and ordering items are not saved with ids. They are numbered
+            // from a separate high range, so they never clash with saved ids and loading a
+            // file never moves next_id (saving it again gives the same file).
+            int optionId = OptionIdBase;
             for (TModule& module : m_Course.modules) {
                 for (TDeck& deck : module.decks) {
                     for (TCard& card : deck.cards) {
-                        for (TAnswerOption& option : card.options) option.id = next++;
-                        for (TOrderItem& item : card.items)        item.id = next++;
+                        for (TAnswerOption& option : card.options) option.id = optionId++;
+                        for (TOrderItem& item : card.items)        item.id = optionId++;
                     }
                 }
             }

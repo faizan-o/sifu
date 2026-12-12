@@ -11,6 +11,7 @@
 #include "../../components/shared/constants/Colors.h"
 #include "../../components/shared/constants/MyDecksConstants.h"
 #include "../../data/DeckData.h"
+#include <algorithm>
 
 MyDecksScreen::MyDecksScreen(GLFWwindow* window)
 {
@@ -38,14 +39,18 @@ MyDecksScreen::MyDecksScreen(GLFWwindow* window)
 
     MyDecksHeader();
 
-    if (MockDecks().empty())
+    // Kept while the app runs; moves back if decks were deleted from the last page.
+    static int page = 1;
+    page = std::clamp(page, 1, MyDecksPageCount());
+
+    if (MyDecks().empty())
     {
         MyDecksEmpty();         // nothing created yet: welcome panel
     }
     else
     {
-        MyDecksGrid();          // the deck cards
-        MyDecksFooter();        // "6 of 24 decks" + page switcher
+        MyDecksGrid(page);          // the deck cards
+        MyDecksFooter(page);        // "6 of 24 decks" + page switcher
     }
 
     ImGui::EndChild();

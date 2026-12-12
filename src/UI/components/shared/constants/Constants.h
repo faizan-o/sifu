@@ -46,5 +46,7 @@ namespace Constants {
 	inline const string FooterSentence2 = "Create Locally · Learn At Your Own Pace · No Subscription";
 
 
+	// Lesson Designer header buttons
+	inline const string BUTTON_SAVE = "Save";
+	inline const string BUTTON_PREVIEW = "Preview";
 }
-

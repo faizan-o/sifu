@@ -2,6 +2,8 @@
 
 #include "DesignerState.h"
 #include "../../../backend/mock_data.h"
+#include "../../../backend/storage/DeckStorage.h"
+#include "../../dialogs/Dialog.h"
 
 #include <algorithm>
 #include <imgui.h>
@@ -18,13 +20,21 @@ const int CardTypeCount = 4;
 namespace {
     constexpr size_t MaxHistory = 100;
 
-    DesignerState CreateState() {
+    DesignerState StateFor(const TLesson& lesson, const string& path) {
         DesignerState state;
-        state.lesson = MakeMockLesson();
-        state.committed = state.lesson;
-        state.selected = state.lesson.cards.empty() ? -1 : 2;
-        state.mode = state.lesson.cards.empty() ? DesignerMode::ChooseCardType : DesignerMode::EditCard;
+        state.lesson = lesson;
+        state.committed = lesson;
+        state.path = path;
+        state.selected = lesson.cards.empty() ? -1 : 0;
+        state.mode = lesson.cards.empty() ? DesignerMode::ChooseCardType : DesignerMode::EditCard;
         return state;
+    }
+
+    // An empty deck that has no file until it is saved.
+    DesignerState BlankState() {
+        TLesson lesson;
+        lesson.name = "Untitled deck";
+        return StateFor(lesson, "");
     }
 
     // Keeps the selection valid after cards were removed or the lesson was restored.
@@ -42,7 +52,7 @@ namespace {
 }
 
 DesignerState& Designer() {
-    static DesignerState state = CreateState();
+    static DesignerState state = BlankState();
     return state;
 }
 
@@ -172,4 +182,33 @@ void Redo() {
 void MarkSaved() {
     CommitHistory(true);
     Designer().unsaved = false;
+}
+
+bool OpenDeckInDesigner(const string& path, string& error) {
+    TDeck deck;
+    if (!LoadDeck(path, deck, error))
+        return false;
+    Designer() = StateFor(deck, path);
+    return true;
+}
+
+bool SaveDesignerDeck() {
+    DesignerState& s = Designer();
+    CommitHistory(true);
+
+    string error;
+    if (!SaveDeck(s.path, s.lesson, error)) {
+        ShowNotice("The deck was not saved", error);
+        return false;
+    }
+
+    // Saving can fill in an id or a missing name; that is not an edit to undo.
+    s.committed = s.lesson;
+    MarkSaved();
+    return true;
+}
+
+void ForgetDeckInDesigner(const string& path) {
+    if (Designer().path == path)
+        Designer() = BlankState();
 }

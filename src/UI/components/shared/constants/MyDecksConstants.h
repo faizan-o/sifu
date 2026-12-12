@@ -16,13 +16,13 @@ namespace Constants {
     inline const string LogoTagLine = "Learn. Create. Explore.";
     inline const string LogoShort = "L";
 
-    inline const string NavMyDecks = "My lesson";
+    inline const string NavMyDecks = "My decks";
     inline const string NavDesign = "Design mode";
     inline const string NavStudy = "Study mode";
-
-    inline const string UserName = "Maya Chen";
-    inline const string UserInfo = "Student \xC2\xB7 Physics";
-    inline const string UserInitials = "MC";
+    inline const string NavDashboard = "Dashboard";
+    inline const string NavExplore = "Explore decks";
+    inline const string NavProgress = "Progress";
+    inline const string NavSettings = "Settings";
 
     inline constexpr float SidebarWidth = 172.0f;               // design pixels
     inline constexpr float SidebarCompactWidth = 64.0f;         // design pixels (icons only)
@@ -33,13 +33,12 @@ namespace Constants {
     inline constexpr float TopBarHeight = 60.0f;
 
     // ---- My decks page ---------------------------------------------------
-    inline const string MyDecksTitle = "My lesson";
+    inline const string MyDecksTitle = "My decks";
     inline const string MyDecksSubtitle = "Your ideas, organized. Create, edit, and share your lessons.";
     inline const string ImportDeckLabel = "\xE2\x86\x93 Import deck";
     inline const string CreateDeckLabel = "+ Create deck";
 
-    inline constexpr int   TotalDeckCount = 24;     // "6 of 24 decks" (placeholder until there is real storage)
-    inline constexpr int   PageCount = 4;
+    inline constexpr int   DecksPerPage = 6;
 
     inline constexpr float BodyPaddingX = 30.0f;
     inline constexpr float DecksHeaderHeight = 100.0f;

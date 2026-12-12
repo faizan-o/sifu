@@ -80,3 +80,8 @@ target_link_libraries(Sifu PRIVATE
     OpenGL::GL
     stb_image
 )
+
+# Windows "Open" and "Save as" dialogs (src/ui/dialogs/FileDialog.cpp)
+if(WIN32)
+    target_link_libraries(Sifu PRIVATE comdlg32)
+endif()

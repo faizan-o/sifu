@@ -76,6 +76,7 @@ struct TLesson {
     string description;
     string category;                 // copied from the course for display
     string level;
+    string icon;                     // short symbol shown on deck tiles, e.g. "if" (optional)
     vector<TCard> cards;
     int nextId = 1;
 
@@ -136,7 +137,7 @@ inline bool operator==(const TCard& a, const TCard& b) {
 
 inline bool operator==(const TLesson& a, const TLesson& b) {
     return a.id == b.id && a.name == b.name && a.description == b.description &&
-        a.category == b.category && a.level == b.level &&
+        a.category == b.category && a.level == b.level && a.icon == b.icon &&
         a.cards == b.cards && a.nextId == b.nextId;
 }
 

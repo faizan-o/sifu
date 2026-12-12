@@ -28,7 +28,15 @@ void TextDesignerScreen(TCard& card) {
 
     if (isAnimation) {
         Gap(8.0f);
-        Hint("Animation playback is not built yet. Describe the motion here so it can be added later.");
+        Hint("Students see a moving ball under this text. Other animations are not built yet.");
+    }
+    else {
+        Gap(4.0f);
+        Hint("Start a line with \"Key idea:\" to show it in its own section.");
+        Gap(10.0f);
+        FieldLabel("Image \xC2\xB7 optional");
+        TextField("##image", card.imagePath, width, "Path to a PNG or JPG file, e.g. assets/images/ramp.png");
+        card.showImage = !card.imagePath.empty();
     }
 
     EndPanel();

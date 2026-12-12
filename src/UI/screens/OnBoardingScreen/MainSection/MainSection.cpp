@@ -1,6 +1,7 @@
 /* MainSection.cpp */
 
 #include "MainSection.h"
+#include "../../../../router/router.h"
 #include "../../../components/shared/constants/Constants.h"
 #include "../../../components/shared/image/Image.h"
 
@@ -39,11 +40,12 @@ void MainSection() {
 
 		ImGui::TableNextColumn();
 		if (Card(c1, ImGui::GetCursorPos(), ImVec2(ImGui::GetContentRegionAvail().x, cardH), CardStyle::Primary, size.x * Constants::HeroCardMarginMultiplier)) {
-			// open design mode
+			GoToRoute(Screen::SCR_DECK_LIBRARY);
 		}
 
 		ImGui::TableNextColumn();
 		if (Card(c2, ImGui::GetCursorPos(), ImVec2(ImGui::GetContentRegionAvail().x, cardH), CardStyle::Secondary, size.x * Constants::HeroCardMarginMultiplier)) {
+			GoToRoute(Screen::SCR_STUDY_MODE);
 		}
 
 		ImGui::EndTable();

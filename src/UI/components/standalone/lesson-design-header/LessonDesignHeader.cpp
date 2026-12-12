@@ -1,11 +1,14 @@
 /* LessonDesignHeader.cpp */
 
 #include "LessonDesignHeader.h"
+#include "../../../../router/router.h"
 #include "../designer-widgets/DesignerWidgets.h"
 #include "../../shared/constants/Constants.h"
 #include "../../shared/constants/Colors.h"
 #include "../../shared/fonts/Font.h"
 #include "../../../screens/LessonDesigner/DesignerState.h"
+#include "../../../dialogs/Dialog.h"
+#include "../../../actions/DeckActions.h"
 
 using namespace UI;
 
@@ -13,6 +16,46 @@ namespace {
     inline const string MyDecks = "My decks";
     inline const string ChangesSaved = "All changes saved";
     inline const string ChangesUnsaved = "Unsaved changes";
+
+    const char* const SettingsPopup = "##deck_settings";
+    const char* const Levels[] = { "Not set", "Beginner", "Intermediate", "Advanced" };
+    const int LevelCount = 4;
+
+    // Everything about the deck that is not a card.
+    void DeckSettingsPopup() {
+        if (!BeginDialog(SettingsPopup, "Deck settings"))
+            return;
+
+        TLesson& lesson = Designer().lesson;
+        const float w = ImGui::GetContentRegionAvail().x;
+
+        FieldLabel("Deck name");
+        TextField("##deckname", lesson.name, w, "e.g. Loops");
+        Gap(8.0f);
+        FieldLabel("Description");
+        TextField("##deckdesc", lesson.description, w, "One line shown on the deck");
+        Gap(8.0f);
+        FieldLabel("Subject");
+        TextField("##decksubject", lesson.category, w, "e.g. Physics");
+        Gap(8.0f);
+        FieldLabel("Level");
+        int level = 0;
+        for (int i = 1; i < LevelCount; i++)
+            if (lesson.level == Levels[i])
+                level = i;
+        if (Dropdown("##decklevel", level, Levels, LevelCount, w))
+            lesson.level = level == 0 ? "" : Levels[level];
+        Gap(8.0f);
+        FieldLabel("Symbol");
+        TextField("##deckicon", lesson.icon, w, "A few characters, e.g. for or *p");
+        Gap(14.0f);
+
+        if (FlatButton("Save", ImVec2(w, S(36.0f)), ButtonKind::Primary)) {
+            ImGui::CloseCurrentPopup();
+            SaveDesignerDeck();
+        }
+        EndDialog();
+    }
 
     // Undo / redo share one rounded "pill" with two click areas.
     void UndoRedoButtons(ImVec2 pos, ImVec2 size) {
@@ -62,7 +105,10 @@ void LessonDesignHeader(ImVec2 size, float titlePosX) {
         ImVec2 pos(S(24.0f), centerY - textSize.y * 0.5f);
         ImGui::SetCursorPos(pos);
         if (ImGui::InvisibleButton("##mydecks", ImVec2(chevron + gap + textSize.x, textSize.y))) {
-            // TODO: navigate to the deck list once that screen exists
+            // Save edits before leaving. If that fails, stay here so nothing is lost.
+            CommitHistory(true);
+            if (!state.unsaved || SaveDesignerDeck())
+                GoToRoute(Screen::SCR_DECK_LIBRARY);
         }
         HandCursorIfHovered();
 
@@ -99,23 +145,26 @@ void LessonDesignHeader(ImVec2 size, float titlePosX) {
 
     ImGui::SetCursorPos(ImVec2(x, y));
     if (FlatButton(Constants::BUTTON_SAVE.c_str(), ImVec2(wSave, h), ButtonKind::Neutral))
-        MarkSaved();
+        SaveDesignerDeck();
     x += wSave + spacing;
 
     ImGui::SetCursorPos(ImVec2(x, y));
     if (FlatButton(Constants::BUTTON_PREVIEW.c_str(), ImVec2(wPreview, h), ButtonKind::Soft)) {
-        // TODO: open the learner preview
+        PreviewDeckAction(0);
     }
     x += wPreview + spacing;
 
     ImGui::SetCursorPos(ImVec2(x, y));
     if (FlatButton("Export", ImVec2(wExport, h), ButtonKind::Primary)) {
-        // TODO: export the deck file
+        if (SaveDesignerDeck())
+            ExportDeckAction(state.path);
     }
     x += wExport + spacing;
 
     ImGui::SetCursorPos(ImVec2(x, y));
-    if (FlatButton("Settings", ImVec2(wSettings, h), ButtonKind::Neutral)) {
-        // TODO: lesson settings
+    if (FlatButton("Settings", ImVec2(wSettings, h), ButtonKind::Neutral) || state.askForName) {
+        state.askForName = false;
+        ImGui::OpenPopup(SettingsPopup);
     }
+    DeckSettingsPopup();
 }

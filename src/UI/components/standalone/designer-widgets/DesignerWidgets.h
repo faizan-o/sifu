@@ -17,7 +17,8 @@ namespace UI {
         Primary,   // filled green, white text
         Soft,      // light green, green text
         Neutral,   // warm grey, dark text
-        Outline    // white with border, dark text
+        Outline,   // white with border, dark text
+        Accent     // amber, dark text
     };
 
     float S(float px);

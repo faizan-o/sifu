@@ -7,6 +7,7 @@
 
 // What one deck looks like to the UI.
 struct DeckData {
+    std::string path;        // its file in decks/created
     std::string subject;
     std::string title;
     std::string description;
@@ -17,6 +18,8 @@ struct DeckData {
     PlotTint tint = PlotTint::Green;
 };
 
-// PLACEHOLDER data so the screen has something to show. There is no storage/backend yet:
-// when there is one, only this function needs to change.
-const std::vector<DeckData>& MockDecks();
+// Your decks (every file in decks/created), newest edit first.
+std::vector<DeckData> MyDecks();
+
+// Pages needed to show them all, at least 1.
+int MyDecksPageCount();

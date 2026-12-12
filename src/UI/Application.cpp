@@ -15,8 +15,11 @@
 #include "components/shared/fonts/Font.h"
 #include "components/shared/image/Image.h"
 #include "components/shared/constants/Constants.h"
-#include "screens/OnBoardingScreen/OnBoardingScreen.h"
-#include "screens/MyDecksScreen/MyDecksScreen.h"
+#include "../router/router.h"
+#include "dialogs/Dialog.h"
+#include "dialogs/SettingsDialog.h"
+#include "../backend/storage/Progress.h"
+#include "../backend/storage/DeckStorage.h"
 
 Application::Application() = default;
 
@@ -107,6 +110,7 @@ bool Application::Initialize()
     }
 
     Font::Initialize();
+    PrepareDeckStorage();
 
     m_Running = true;
 
@@ -122,10 +126,10 @@ void Application::BeginFrame()
 
 void Application::RenderUI()
 {
-    // There is no routing yet: exactly one screen is drawn, every frame.
-    // To show a different one, swap which line below is active.
-    // OnBoardingScreen(this->m_Window);
-    MyDecksScreen(this->m_Window);
+    // The router draws whichever screen is current (see src/router).
+    Router(this->m_Window).RenderScreen();
+    RenderSettings();
+    RenderDialogs();
 }
 
 void Application::EndFrame()
@@ -159,6 +163,11 @@ void Application::Run()
 
 void Application::Shutdown()
 {
+    // Study time since the last card was finished.
+    std::string error;
+    if (!SaveProgress(error))
+        std::cerr << "[decks] " << error << "\n";
+
     Image::ClearCache();
     if (ImGui::GetCurrentContext())
     {

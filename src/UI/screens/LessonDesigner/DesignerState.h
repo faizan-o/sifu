@@ -10,9 +10,11 @@ enum class DesignerMode {
 
 struct DesignerState {
     TLesson lesson;
+    string path;                 // its file in decks/created, "" until first saved
     int selected = -1;
     DesignerMode mode = DesignerMode::EditCard;
     bool unsaved = false;
+    bool askForName = false;     // open the deck settings once (new decks)
 
     // Undo history: full lesson snapshots taken whenever an edit is finished.
     vector<TLesson> undoStack;
@@ -47,3 +49,13 @@ void Redo();
 // edits are only recorded once no widget is active, so typing a word is one undo step.
 void CommitHistory(bool force = false);
 void MarkSaved();
+
+// Loads a deck file, replacing what was there and clearing the undo history.
+bool OpenDeckInDesigner(const string& path, string& error);
+
+// Writes the deck to its file in decks/created and marks it saved.
+// Shows a message and returns false if that failed.
+bool SaveDesignerDeck();
+
+// Call after deleting a deck file: starts over if it was the open one.
+void ForgetDeckInDesigner(const string& path);

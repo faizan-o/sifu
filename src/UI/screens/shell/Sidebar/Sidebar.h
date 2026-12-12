@@ -5,9 +5,13 @@
 
 // The pages listed in the sidebar menu.
 enum class SidebarItem {
+    Dashboard,
     MyDecks,
+    Explore,
     DesignMode,
-    StudyMode
+    StudyMode,
+    Progress,
+    Settings
 };
 
 // true when the window is narrow: the sidebar then shows icons only.
