@@ -209,7 +209,9 @@ namespace {
             TCourse& course = stored.course;
             auto other = find(course.id);
             if (other != out.end() && (MadeApart(course, other->course) || course.title != other->course.title)) {
-                const string id = OtherId(course.id, course.created, course.title);
+                // The ids ImportCourse gives, so the same course never shows up twice.
+                const string id = MadeApart(course, other->course) ? OtherId(course.id, course.created)
+                                                                   : OtherId(course.id, course.created, course.title);
                 string text, error;
                 if (!ReadBytes(stored.path, text) || !WriteFileSafely(stored.path, WithCourseId(text, id), error))
                     std::cerr << "[decks] " << stored.path << " keeps an id that is in use: " << error << "\n";
@@ -458,11 +460,12 @@ ImportResult ImportCourse(const string& sourcePath, SameId sameId) {
     const fs::path study = fs::u8path(StudyFolder());
     const string name = fs::u8path(sourcePath).stem().u8string();
     const string oldPath = existing ? existing->path : "";
-    const bool ownFolder = existing && !fs::equivalent(fs::u8path(oldPath).parent_path(), study);
+    std::error_code ec;
+    const bool ownFolder = existing && !fs::equivalent(fs::u8path(oldPath).parent_path(), study, ec);
     string target = oldPath;
     if (!course.assets.empty() && !ownFolder) {
         fs::path folder = study / fs::u8path(name);
-        for (int n = 2; fs::exists(folder); n++)
+        for (int n = 2; fs::exists(folder, ec); n++)
             folder = study / fs::u8path(name + "-" + std::to_string(n));
         target = FreePath(folder.u8string(), name);
     }
@@ -475,7 +478,6 @@ ImportResult ImportCourse(const string& sourcePath, SameId sameId) {
     result.missingImages = CopyImages(course, fs::u8path(target).parent_path(), true);
     result.status = existing ? ImportStatus::Updated : ImportStatus::Imported;
     if (existing && target != oldPath) {
-        std::error_code ec;
         fs::remove(fs::u8path(oldPath), ec);      // moved to its own folder
     }
     g_Study.loaded = false;

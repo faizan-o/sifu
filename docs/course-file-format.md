@@ -427,7 +427,7 @@ Next to `Sifu.exe`. Missing folders and `evaluator.fractal` are created when the
 
 | Path | Holds |
 |---|---|
-| `decks/profile.fractal` | The student's name, description and weekly goal. Without a name the app asks for one after the onboarding. |
+| `decks/profile.fractal` | The student's name, description and weekly goal. Without a name the app shows the onboarding and asks for one. With a name it opens on the dashboard. |
 | `decks/created/` | One course file per deck made in the Lesson Designer, named after the deck |
 | `decks/study/` | Imported course files. Copied unchanged, except for the id when another course already has it (see below). |
 | `decks/study/evaluator.fractal` | The `course_id` of every course being taken, last opened at the bottom |

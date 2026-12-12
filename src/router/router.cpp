@@ -12,7 +12,7 @@
 #include "../backend/storage/Profile.h"
 
 namespace {
-    // The app always starts on the onboarding screen.
+    // The onboarding is only for new students, see RenderScreen.
     Screen g_currentScreen = Screen::SCR_ONBOARDING;
 }
 
@@ -25,6 +25,11 @@ Screen CurrentRoute(){
 }
 
 void Router::RenderScreen(){
+    // Who already gave a name starts on the dashboard.
+    const bool welcome = g_currentScreen == Screen::SCR_ONBOARDING || g_currentScreen == Screen::SCR_USER_DETAILS;
+    if (welcome && HasName())
+        g_currentScreen = Screen::SCR_STUDY_MODE;
+
     // Every screen after the onboarding needs a name. The current route does not
     // change, so the screen that was asked for appears once there is a name.
     if (g_currentScreen != Screen::SCR_ONBOARDING && !HasName()) {
@@ -53,7 +58,6 @@ void Router::RenderScreen(){
     case Screen::SCR_PROGRESS:
         ProgressScreen(this->_window);
         break;
-    case Screen::SCR_USER_DETAILS:   // the name is already known
     case Screen::SCR_ONBOARDING:
     default:
         OnBoardingScreen{ this->_window };
