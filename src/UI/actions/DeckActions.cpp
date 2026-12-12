@@ -71,15 +71,27 @@ namespace {
         return "\n" + std::to_string(result.missingImages) +
             (result.missingImages == 1 ? " image" : " images") + " could not be copied.";
     }
+
+    void Import(const string& source, SameId sameId);
 }
 
 void ImportDeckAction() {
     string source;
-    if (!PickCourseFile(source))
-        return;
+    if (PickCourseFile(source))
+        Import(source, SameId::Ask);
+}
 
-    const ImportResult result = ImportCourse(source);
+namespace {
+void Import(const string& source, SameId sameId) {
+    const ImportResult result = ImportCourse(source, sameId);
     switch (result.status) {
+    case ImportStatus::SameIdAsOther:
+        ShowChoice("Is this the same course?",
+            "\"" + result.title + "\" has the same id as \"" + result.otherTitle + "\", which you already have. "
+            "Replace it if this is a newer version. Keep both if they are different courses.",
+            "Keep both", [source]() { Import(source, SameId::KeepBoth); },
+            "Replace", [source]() { Import(source, SameId::Replace); });
+        return;
     case ImportStatus::Failed:
         ShowNotice("This file cannot be imported", result.error);
         return;
@@ -94,6 +106,7 @@ void ImportDeckAction() {
         break;
     }
     SearchLessonsAction(result.title);
+}
 }
 
 void OpenLessonAction(const string& courseId, const string& deckId) {

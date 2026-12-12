@@ -10,6 +10,7 @@ set(OLD_GLOB
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/backend/storage/DeckFolders.cpp"
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/backend/storage/DeckStorage.cpp"
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/backend/storage/Evaluator.cpp"
+  "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/backend/storage/Profile.cpp"
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/backend/storage/Progress.cpp"
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/backend/writer/CourseWriter.cpp"
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/main.cpp"
@@ -65,6 +66,7 @@ set(OLD_GLOB
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/ui/screens/shell/Sidebar/Sidebar.cpp"
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/ui/screens/shell/TopBar/TopBar.cpp"
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/ui/screens/study_mode/StudyModeScreen.cpp"
+  "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/ui/screens/user_details/UserDetailsScreen.cpp"
   )
 if(NOT "${NEW_GLOB}" STREQUAL "${OLD_GLOB}")
   message("-- GLOB mismatch!")
@@ -97,6 +99,7 @@ set(OLD_GLOB
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/backend/storage/DeckFolders.h"
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/backend/storage/DeckStorage.h"
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/backend/storage/Evaluator.h"
+  "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/backend/storage/Profile.h"
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/backend/storage/Progress.h"
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/backend/writer/CourseWriter.h"
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/router/router.h"
@@ -151,6 +154,7 @@ set(OLD_GLOB
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/ui/screens/shell/Sidebar/Sidebar.h"
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/ui/screens/shell/TopBar/TopBar.h"
   "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/ui/screens/study_mode/StudyModeScreen.h"
+  "C:/Personal/Nust/Smester-1/Courses/FoCP/Project/sifu/src/ui/screens/user_details/UserDetailsScreen.h"
   )
 if(NOT "${NEW_GLOB}" STREQUAL "${OLD_GLOB}")
   message("-- GLOB mismatch!")

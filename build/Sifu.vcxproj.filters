@@ -19,6 +19,9 @@
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Evaluator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Profile.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Progress.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -184,6 +187,9 @@
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\study_mode\StudyModeScreen.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\user_details\UserDetailsScreen.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\mock_data.h">
@@ -205,6 +211,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Evaluator.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Profile.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Progress.h">
@@ -367,6 +376,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\study_mode\StudyModeScreen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\user_details\UserDetailsScreen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

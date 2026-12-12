@@ -3,7 +3,7 @@
 #include "SettingsDialog.h"
 #include "Dialog.h"
 #include "../components/standalone/designer-widgets/DesignerWidgets.h"
-#include "../../backend/storage/Progress.h"
+#include "../../backend/storage/Profile.h"
 
 #include <imgui.h>
 
@@ -39,7 +39,7 @@ void RenderSettings() {
 
     const float width = ImGui::GetContentRegionAvail().x;
     FieldLabel("Your name");
-    TextField("##name", g_Edited.name, width, "e.g. Maya Chen");
+    TextField("##name", g_Edited.name, width, "e.g. Ayesha Khan");
     Gap(8.0f);
     FieldLabel("About you");
     TextField("##about", g_Edited.about, width, "e.g. Student, Physics");
@@ -61,12 +61,11 @@ void RenderSettings() {
     EndDialog();
 
     if (save) {
-        if (g_Edited.name.find_first_not_of(' ') == std::string::npos)
-            g_Edited.name = "Student";
+        if (CleanName(g_Edited.name).empty())
+            g_Edited.name = Profile().name;         // a blank name keeps the old one
         g_Edited.weeklyGoalMinutes = GoalMinutes[g_Goal];
-        SetProfile(g_Edited);
         std::string error;
-        if (!SaveProgress(error))
+        if (!SaveProfile(g_Edited, error))
             ShowNotice("Your settings were not saved", error);
     }
 }

@@ -36,5 +36,6 @@ namespace {
     }
 }
 
+std::string DecksFolder()   { return EnsureFolder(""); }
 std::string CreatedFolder() { return EnsureFolder("created"); }
 std::string StudyFolder()   { return EnsureFolder("study"); }

@@ -14,6 +14,7 @@
 #include "../shared/plot/PlotThumbnail.h"
 #include "../standalone/designer-widgets/DesignerWidgets.h"
 #include "../../screens/shell/Sidebar/Sidebar.h"
+#include "../../../backend/storage/Profile.h"
 #include "../../../backend/storage/Progress.h"
 
 namespace Student {

@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -39,12 +40,18 @@ namespace {
         return name == EvaluatorFileName || name == ProgressFileName;
     }
 
-    vector<StoredCourse> ReadFolder(const string& folder) {
+    // `subfolders`: also read the folders inside it (one level deep).
+    vector<StoredCourse> ReadFolder(const string& folder, bool subfolders = false) {
         vector<StoredCourse> out;
         std::error_code ec;
         for (fs::directory_iterator it(fs::u8path(folder), ec), end; !ec && it != end; it.increment(ec)) {
             const fs::path file = it->path();
             std::error_code typeError;
+            if (subfolders && it->is_directory(typeError)) {
+                for (StoredCourse& stored : ReadFolder(file.u8string()))
+                    out.push_back(std::move(stored));
+                continue;
+            }
             if (!it->is_regular_file(typeError) || Lower(file.extension().u8string()) != Extension || IsReserved(file))
                 continue;
 
@@ -109,9 +116,9 @@ namespace {
     }
 
     // Copies the images a course uses to the same place next to its copy in
-    // `folder`. Never leaves that folder and never replaces a different file.
-    // Returns how many could not be copied.
-    int CopyImages(const TCourse& course, const fs::path& folder) {
+    // `folder`. Never leaves that folder. Replaces a different image only when
+    // `replace` is set. Returns how many could not be copied.
+    int CopyImages(const TCourse& course, const fs::path& folder, bool replace = false) {
         int missing = 0;
         for (const TAsset& asset : course.assets) {
             const fs::path relative = fs::u8path(asset.path).lexically_normal();
@@ -133,15 +140,88 @@ namespace {
             const fs::path target = folder / relative;
             if (fs::exists(target, ec)) {
                 string a, b;
-                if (!ReadBytes(source.u8string(), a) || !ReadBytes(target.u8string(), b) || a != b)
-                    missing++;
-                continue;
+                const bool same = ReadBytes(source.u8string(), a) && ReadBytes(target.u8string(), b) && a == b;
+                if (same || !replace) {
+                    missing += !same;
+                    continue;
+                }
             }
             fs::create_directories(target.parent_path(), ec);
-            if (!fs::copy_file(source, target, ec))
+            if (!fs::copy_file(source, target, fs::copy_options::overwrite_existing, ec))
                 missing++;
         }
         return missing;
+    }
+
+    // ---- Course ids ---------------------------------------------------------------
+    //
+    // New courses get a random id. Two different courses can still have the same
+    // one, when a file was copied or its id typed by hand. One of them then gets
+    // another id, worked out from these texts. It is always the same for the same
+    // course, so a later version of it is still recognised.
+    string OtherId(const string& id, const string& created, const string& title = "") {
+        uint64_t hash = 14695981039346656037ull;               // FNV-1a
+        for (char c : id + "\n" + created + "\n" + title) {
+            hash ^= (unsigned char)c;
+            hash *= 1099511628211ull;
+        }
+        string out;
+        for (int shift = 60; shift >= 0; shift -= 4)
+            out += "0123456789abcdef"[(hash >> shift) & 15];
+        return out;
+    }
+
+    // Both were made at a known time, and not the same one.
+    bool MadeApart(const TCourse& a, const TCourse& b) {
+        return !a.created.empty() && !b.created.empty() && a.created != b.created;
+    }
+
+    // The text of a course file with another course_id. The rest stays as it is.
+    string WithCourseId(const string& text, const string& id) {
+        for (size_t start = 0; start < text.size(); ) {
+            size_t end = text.find('\n', start);
+            if (end == string::npos)
+                end = text.size();
+            size_t pos = text.find_first_not_of(" \t", start);
+            const string key = "course_id";
+            if (pos < end && text.compare(pos, key.size(), key) == 0) {
+                pos = text.find_first_not_of(" \t", pos + key.size());
+                if (pos < end && text[pos] == '=') {
+                    if (end > start && text[end - 1] == '\r')
+                        end--;
+                    return text.substr(0, pos + 1) + " " + id + text.substr(end);
+                }
+            }
+            start = end + 1;
+        }
+        return text;
+    }
+
+    // Courses put in decks/study by hand can share an id as well. Gives the later
+    // ones their own, also in their files. Of two versions of one course only the
+    // newest stays in the list.
+    void SeparateIds(vector<StoredCourse>& courses) {
+        vector<StoredCourse> out;
+        const auto find = [&out](const string& id) {
+            return std::find_if(out.begin(), out.end(), [&id](const StoredCourse& s) { return s.course.id == id; });
+        };
+        for (StoredCourse& stored : courses) {
+            TCourse& course = stored.course;
+            auto other = find(course.id);
+            if (other != out.end() && (MadeApart(course, other->course) || course.title != other->course.title)) {
+                const string id = OtherId(course.id, course.created, course.title);
+                string text, error;
+                if (!ReadBytes(stored.path, text) || !WriteFileSafely(stored.path, WithCourseId(text, id), error))
+                    std::cerr << "[decks] " << stored.path << " keeps an id that is in use: " << error << "\n";
+                course.id = id;
+                other = find(id);
+            }
+            if (other == out.end())
+                out.push_back(std::move(stored));
+            else if (course.modified > other->course.modified)
+                *other = std::move(stored);
+        }
+        courses = std::move(out);
     }
 
     TDeck* FirstDeck(TCourse& course) {
@@ -241,6 +321,15 @@ bool SaveDeck(string& path, TDeck& deck, string& error) {
         course.nextId = std::max(course.nextId, card.id + 1);
     deck.nextId = course.nextId;
 
+    // A copy of another deck's file: from now on it is a deck of its own.
+    for (const StoredCourse& other : CreatedDecks()) {
+        if (exists && other.course.id == course.id && !fs::equivalent(fs::u8path(other.path), fs::u8path(path), ec)) {
+            course.id = NewCourseId();
+            course.created = CurrentTimestamp();
+            break;
+        }
+    }
+
     course.category = deck.category;
     course.level = deck.level;
     course.modified = CurrentTimestamp();
@@ -299,7 +388,8 @@ bool ExportDeck(const string& path, const string& destination, string& error) {
 const vector<StoredCourse>& StudyCourses() {
     if (!g_Study.loaded) {
         g_Study.loaded = true;
-        g_Study.courses = ReadFolder(StudyFolder());
+        g_Study.courses = ReadFolder(StudyFolder(), true);
+        SeparateIds(g_Study.courses);
         std::stable_sort(g_Study.courses.begin(), g_Study.courses.end(),
             [](const StoredCourse& a, const StoredCourse& b) { return Lower(a.course.title) < Lower(b.course.title); });
     }
@@ -313,7 +403,7 @@ const StoredCourse* FindStudyCourse(const string& courseId) {
     return nullptr;
 }
 
-ImportResult ImportCourse(const string& sourcePath) {
+ImportResult ImportCourse(const string& sourcePath, SameId sameId) {
     ImportResult result;
 
     // Only copy what Study Mode can open.
@@ -332,27 +422,63 @@ ImportResult ImportCourse(const string& sourcePath) {
         return result;
     }
 
-    string target;
-    ImportStatus status = ImportStatus::Imported;
-    if (const StoredCourse* existing = FindStudyCourse(parsed.course.id)) {
-        string oldText;
-        if (ReadBytes(existing->path, oldText) && oldText == text) {
-            result.status = ImportStatus::AlreadyThere;
-            return result;
+    // Which imported course is this a version of, if any?
+    const TCourse& course = parsed.course;
+    const string apartId = OtherId(course.id, course.created);
+    const string copyId = OtherId(course.id, course.created, course.title);
+    if (FindStudyCourse(apartId))
+        result.courseId = apartId;         // it got this id when it was imported before
+    else if (FindStudyCourse(copyId))
+        result.courseId = copyId;
+    else if (const StoredCourse* other = FindStudyCourse(course.id)) {
+        if (MadeApart(course, other->course))
+            result.courseId = apartId;
+        else if (course.title != other->course.title) {
+            if (sameId == SameId::Ask) {
+                result.status = ImportStatus::SameIdAsOther;
+                result.otherTitle = other->course.title;
+                return result;
+            }
+            if (sameId == SameId::KeepBoth)
+                result.courseId = copyId;
         }
-        target = existing->path;
-        status = ImportStatus::Updated;
     }
-    else {
-        target = FreePath(StudyFolder(), fs::u8path(sourcePath).stem().u8string());
+    const StoredCourse* existing = FindStudyCourse(result.courseId);
+    if (result.courseId != course.id)
+        text = WithCourseId(text, result.courseId);
+
+    string oldText;
+    if (existing && ReadBytes(existing->path, oldText) && oldText == text) {
+        result.status = ImportStatus::AlreadyThere;
+        return result;
     }
+
+    // A course with images has a folder of its own, so that two courses can both
+    // have an "images/ramp.png". Other courses are files in decks/study.
+    const fs::path study = fs::u8path(StudyFolder());
+    const string name = fs::u8path(sourcePath).stem().u8string();
+    const string oldPath = existing ? existing->path : "";
+    const bool ownFolder = existing && !fs::equivalent(fs::u8path(oldPath).parent_path(), study);
+    string target = oldPath;
+    if (!course.assets.empty() && !ownFolder) {
+        fs::path folder = study / fs::u8path(name);
+        for (int n = 2; fs::exists(folder); n++)
+            folder = study / fs::u8path(name + "-" + std::to_string(n));
+        target = FreePath(folder.u8string(), name);
+    }
+    else if (!existing)
+        target = FreePath(study.u8string(), name);
 
     if (!WriteFileSafely(target, text, result.error))
         return result;
 
-    result.missingImages = CopyImages(parsed.course, fs::u8path(StudyFolder()));
+    result.missingImages = CopyImages(course, fs::u8path(target).parent_path(), true);
+    result.status = existing ? ImportStatus::Updated : ImportStatus::Imported;
+    if (existing && target != oldPath) {
+        std::error_code ec;
+        fs::remove(fs::u8path(oldPath), ec);      // moved to its own folder
+    }
     g_Study.loaded = false;
-    result.status = status;
     return result;
 }
 

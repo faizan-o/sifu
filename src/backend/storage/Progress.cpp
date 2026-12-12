@@ -25,7 +25,6 @@ namespace {
     struct Data {
         bool loaded = false;
         bool changed = false;
-        StudentProfile profile;
         std::map<string, double> days;        // "2026-12-12" -> seconds
         vector<LessonProgress> lessons;
     };
@@ -86,11 +85,8 @@ namespace {
         else if (key == "score")        p.score = std::clamp(std::atoi(value.c_str()), -1, 100);
     }
 
-    void ReadProfileLine(Data& data, const string& key, const string& value) {
-        if (key == "name")             data.profile.name = value;
-        else if (key == "about")       data.profile.about = value;
-        else if (key == "weekly_goal") data.profile.weeklyGoalMinutes = std::clamp(std::atoi(value.c_str()), 1, 10080);
-        else if (key == "day") {       // "2026-12-12 | 840"
+    void ReadDayLine(Data& data, const string& key, const string& value) {
+        if (key == "day") {            // "2026-12-12 | 840"
             const size_t bar = value.find('|');
             if (bar != string::npos && value.size() >= 10)
                 data.days[value.substr(0, 10)] = std::max(0, std::atoi(value.c_str() + bar + 1));
@@ -132,7 +128,7 @@ namespace {
             }
             else if (token.type == TokenType::Property) {
                 if (inLesson) ReadLessonLine(g_Data.lessons.back(), token.text, token.value);
-                else          ReadProfileLine(g_Data, token.text, token.value);
+                else          ReadDayLine(g_Data, token.text, token.value);
             }
         }
         return g_Data;
@@ -169,10 +165,7 @@ namespace {
     string ToText(const Data& data) {
         std::ostringstream out;
         out << "Fractal 1\n// Saved by Fractal: what the student has done so far.\n\n"
-            << "#Begin Progress \"Learning progress\"\n"
-            << "name = " << Value(data.profile.name) << "\n"
-            << "about = " << Value(data.profile.about) << "\n"
-            << "weekly_goal = " << data.profile.weeklyGoalMinutes << "\n";
+            << "#Begin Progress \"Learning progress\"\n";
         for (const auto& day : data.days)
             out << "day = " << day.first << " | " << (int)day.second << "\n";
 
@@ -432,14 +425,3 @@ int StreakDays() {
         streak++;
     return streak;
 }
-
-// ---- Profile ---------------------------------------------------------------------
-
-const StudentProfile& Profile() { return Load().profile; }
-
-void SetProfile(const StudentProfile& profile) {
-    Load().profile = profile;
-    g_Data.changed = true;
-}
-
-string FirstName() { return Profile().name.substr(0, Profile().name.find(' ')); }

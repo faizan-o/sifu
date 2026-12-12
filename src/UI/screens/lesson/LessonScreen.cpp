@@ -5,6 +5,7 @@
  */
 #include "LessonScreen.h"
 #include "LessonPlayer.h"
+#include "../../components/shared/constants/MyDecksConstants.h"
 #include "../../../router/router.h"
 #include "../../actions/DeckActions.h"
 #include "../../components/student/StudentWidgets.h"
@@ -120,7 +121,7 @@ namespace {
     // True when "Save & exit" was pressed.
     bool Header(const Lesson& lesson) {
         Box(0, 0, 1100, 64, White, 0);
-        Label("LumenLearn", 31, 32, 17.5f, Ink, Font::Bold);
+        Label(Constants::LogoText, 31, 32, 17.5f, Ink, Font::Bold);
         LabelCentered(lesson.deck->name, 550, 26.5f, 14.5f, Ink, Font::Medium, 560);
         LabelCentered(Upper(lesson.course->title) + (g_Preview ? "  /  PREVIEW" : "  /  INTERACTIVE LESSON"), 550, 46, 7.2f, Gray, nullptr, 560);
         return Button(g_Preview ? "Exit preview" : "Save & exit", 954, 18.5f, 111, 30, ButtonKind::Neutral);

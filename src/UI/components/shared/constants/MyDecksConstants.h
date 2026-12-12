@@ -12,13 +12,11 @@ using std::string;
 namespace Constants {
 
     // ---- Sidebar -------------------------------------------------------
-    inline const string LogoText = "LumenLearn";
+    inline const string LogoText = "Fractal";
     inline const string LogoTagLine = "Learn. Create. Explore.";
-    inline const string LogoShort = "L";
+    inline const string LogoShort = "F";
 
     inline const string NavMyDecks = "My decks";
-    inline const string NavDesign = "Design mode";
-    inline const string NavStudy = "Study mode";
     inline const string NavDashboard = "Dashboard";
     inline const string NavExplore = "Explore decks";
     inline const string NavProgress = "Progress";

@@ -18,17 +18,25 @@ namespace {
         std::string message;
         std::string action;                  // empty: a notice with just OK
         std::function<void()> onConfirm;
+        std::string second;                  // empty: no third button
+        std::function<void()> onSecond;
     };
     Request g_Request;
 }
 
 void ShowNotice(const std::string& title, const std::string& message) {
-    g_Request = { true, title, message, "", nullptr };
+    g_Request = { true, title, message, "", nullptr, "", nullptr };
 }
 
 void ShowConfirm(const std::string& title, const std::string& message,
                  const std::string& action, std::function<void()> onConfirm) {
-    g_Request = { true, title, message, action, std::move(onConfirm) };
+    g_Request = { true, title, message, action, std::move(onConfirm), "", nullptr };
+}
+
+void ShowChoice(const std::string& title, const std::string& message,
+                const std::string& first, std::function<void()> onFirst,
+                const std::string& second, std::function<void()> onSecond) {
+    g_Request = { true, title, message, first, std::move(onFirst), second, std::move(onSecond) };
 }
 
 void RenderDialogs() {
@@ -53,11 +61,19 @@ void RenderDialogs() {
     }
     else {
         const float gap = S(10.0f);
-        const float half = (width - gap) * 0.5f;
-        if (FlatButton("Cancel", ImVec2(half, height), ButtonKind::Neutral))
+        const int count = g_Request.second.empty() ? 2 : 3;
+        const ImVec2 size((width - gap * (count - 1)) / count, height);
+        if (FlatButton("Cancel", size, ButtonKind::Neutral))
             ImGui::CloseCurrentPopup();
         ImGui::SameLine(0.0f, gap);
-        if (FlatButton(g_Request.action.c_str(), ImVec2(half, height), ButtonKind::Primary)) {
+        if (count == 3) {
+            if (FlatButton(g_Request.second.c_str(), size, ButtonKind::Neutral)) {
+                confirmed = g_Request.onSecond;
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::SameLine(0.0f, gap);
+        }
+        if (FlatButton(g_Request.action.c_str(), size, ButtonKind::Primary)) {
             confirmed = g_Request.onConfirm;
             ImGui::CloseCurrentPopup();
         }

@@ -107,7 +107,7 @@ namespace {
 }
 
 void StudyModeScreen(GLFWwindow* window) {
-    BeginStudentPage("StudyMode", window, SidebarItem::StudyMode);
+    BeginStudentPage("StudyMode", window, SidebarItem::Dashboard);
 
     std::function<void()> action;      // run at the end, because it can change the lists
     if (PageHeader("Ready for your next discovery?",

@@ -425,6 +425,8 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\DeckStorage.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Evaluator.cpp" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Evaluator.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Profile.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Profile.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Progress.cpp" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Progress.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\writer\CourseWriter.cpp" />
@@ -534,6 +536,8 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\shell\TopBar\TopBar.h" />
     <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\study_mode\StudyModeScreen.cpp" />
     <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\study_mode\StudyModeScreen.h" />
+    <ClCompile Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\user_details\UserDetailsScreen.cpp" />
+    <ClInclude Include="C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\user_details\UserDetailsScreen.h" />
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>

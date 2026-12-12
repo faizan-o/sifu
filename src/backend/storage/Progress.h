@@ -28,12 +28,6 @@ struct LessonProgress {
     int score = -1;               // percent at the last finish, -1 = it had no questions
 };
 
-struct StudentProfile {
-    std::string name = "Maya Chen";
-    std::string about = "Student \xC2\xB7 Physics";
-    int weeklyGoalMinutes = 360;
-};
-
 // One deck of an imported course. Valid until the next import.
 struct Lesson {
     const TCourse* course = nullptr;
@@ -90,9 +84,3 @@ int DayOfWeek();                               // today, 0 = Monday
 double SecondsStudiedOn(const std::string& day);
 double SecondsStudiedThisWeek();
 int StreakDays();                              // days in a row, up to today or yesterday
-
-// ---- Profile ---------------------------------------------------------------------
-
-const StudentProfile& Profile();
-void SetProfile(const StudentProfile& profile);
-std::string FirstName();

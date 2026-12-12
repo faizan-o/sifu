@@ -12,6 +12,7 @@
 #include "../../../dialogs/SettingsDialog.h"
 #include "../../../../backend/storage/DeckStorage.h"
 #include "../../../../backend/storage/Evaluator.h"
+#include "../../../../backend/storage/Profile.h"
 #include "../../../../backend/storage/Progress.h"
 #include <algorithm>
 #include <cctype>
@@ -21,9 +22,7 @@ namespace {
     // Which screen each sidebar entry opens.
     Screen ScreenFor(SidebarItem item) {
         switch (item) {
-        case SidebarItem::DesignMode: return Screen::SCR_LESSON_DESIGNER;
-        case SidebarItem::Dashboard:
-        case SidebarItem::StudyMode:  return Screen::SCR_STUDY_MODE;
+        case SidebarItem::Dashboard:  return Screen::SCR_STUDY_MODE;
         case SidebarItem::Explore:    return Screen::SCR_EXPLORE_DECKS;
         case SidebarItem::Progress:   return Screen::SCR_PROGRESS;
         case SidebarItem::MyDecks:
@@ -42,8 +41,6 @@ namespace {
         { &Constants::NavDashboard, IconType::Dashboard, SidebarItem::Dashboard  },
         { &Constants::NavMyDecks,   IconType::Decks,     SidebarItem::MyDecks    },
         { &Constants::NavExplore,   IconType::Explore,   SidebarItem::Explore    },
-        { &Constants::NavDesign,    IconType::Design,    SidebarItem::DesignMode },
-        { &Constants::NavStudy,     IconType::Study,     SidebarItem::StudyMode  },
         { &Constants::NavProgress,  IconType::Progress,  SidebarItem::Progress   },
         { &Constants::NavSettings,  IconType::Settings,  SidebarItem::Settings   },
     };
@@ -116,7 +113,7 @@ namespace {
                 ImGui::ColorConvertFloat4ToU32(Colors::Secondary), 2.0f * k);
     }
 
-    // "Maya Chen" -> "MC"
+    // "Ayesha Khan" -> "AK"
     std::string Initials(const std::string& name)
     {
         std::string out;
@@ -153,7 +150,7 @@ void Sidebar(GLFWwindow* window, SidebarItem active)
     const ImVec4 white = Colors::White;
 
     // Window 1 of 2: scrollable, dark green, slim light scrollbar
-    BeginPanel("LumenLearn - Sidebar", ImVec2(0, 0), ImVec2(width, height),
+    BeginPanel("Fractal - Sidebar", ImVec2(0, 0), ImVec2(width, height),
                Colors::PrimaryDarkColor, true, Colors::WithAlpha(white, 0.30f));
 
     ImDrawList* dl = ImGui::GetWindowDrawList();

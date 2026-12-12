@@ -14,6 +14,11 @@ void ShowNotice(const std::string& title, const std::string& message);
 void ShowConfirm(const std::string& title, const std::string& message,
                  const std::string& action, std::function<void()> onConfirm);
 
+// Three buttons: Cancel, `second` and `first`.
+void ShowChoice(const std::string& title, const std::string& message,
+                const std::string& first, std::function<void()> onFirst,
+                const std::string& second, std::function<void()> onSecond);
+
 // Called once per frame, after the current screen.
 void RenderDialogs();
 

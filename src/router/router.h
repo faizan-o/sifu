@@ -7,7 +7,7 @@ struct GLFWwindow;
 enum class Screen{
     SCR_ONBOARDING,
     SCR_LESSON_DESIGNER,
-    SCR_USER_DETAILS,
+    SCR_USER_DETAILS,       // asks for the name, see Router::RenderScreen
     SCR_DECK_LIBRARY,       // "My decks" (MyDecksScreen)
     SCR_EXPLORE_DECKS,
     SCR_STUDY_MODE,

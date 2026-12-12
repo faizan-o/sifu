@@ -427,11 +427,12 @@ Next to `Sifu.exe`. Missing folders and `evaluator.fractal` are created when the
 
 | Path | Holds |
 |---|---|
+| `decks/profile.fractal` | The student's name, description and weekly goal. Without a name the app asks for one after the onboarding. |
 | `decks/created/` | One course file per deck made in the Lesson Designer, named after the deck |
-| `decks/study/` | Imported course files, copied unchanged |
+| `decks/study/` | Imported course files. Copied unchanged, except for the id when another course already has it (see below). |
 | `decks/study/evaluator.fractal` | The `course_id` of every course being taken, last opened at the bottom |
-| `decks/study/progress.fractal` | What the student did: finished cards, first answers, scores, study time per day, name and weekly goal |
-| `decks/study/images/...` | Images of imported courses, copied along with them |
+| `decks/study/progress.fractal` | What the student did: finished cards, first answers, scores and study time per day |
+| `decks/study/<name>/` | An imported course that uses images: its file, and its images next to it |
 
 ```
 Fractal 1
@@ -442,10 +443,21 @@ course_id = 5b0e7c9a2f41d863
 #End Evaluator
 ```
 
+**Courses with the same `course_id`.** Ids are random, but a copied file or an id typed by hand can give two courses the same one. Importing a course whose id is already there:
+
+| `created` | Title | Result |
+|---|---|---|
+| Different | Any | A different course. It gets its own id in the imported copy, and both are kept. |
+| The same, or missing | The same | A new version. It replaces the old file, and progress is kept. |
+| The same, or missing | Different | The student is asked: replace or keep both |
+
+The new id is worked out from the old id, `created` and the title, so a later version of the same course is still recognised. Saving a deck in the designer also gives it a new id when another deck in `decks/created/` has the same one.
+
 | Code | Job |
 |---|---|
 | `src/backend/writer/CourseWriter` | Turns a `TCourse` back into text. Writes `<file>.tmp` first, then replaces the file. |
 | `src/backend/storage/DeckFolders` | Finds and creates the folders |
 | `src/backend/storage/DeckStorage` | Create, save, delete, export and import |
 | `src/backend/storage/Evaluator` | Reads and changes `evaluator.fractal`. Only `course_id` lines are touched. |
+| `src/backend/storage/Profile` | Reads and writes `profile.fractal` |
 | `src/backend/storage/Progress` | Reads and writes `progress.fractal`. `LessonScore()` is the only place a score is worked out. |

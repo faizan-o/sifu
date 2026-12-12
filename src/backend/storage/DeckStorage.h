@@ -51,20 +51,27 @@ enum class ImportStatus {
     Imported,
     Updated,        // a course with the same id was there; its file was replaced
     AlreadyThere,   // the very same file was imported before
+    SameIdAsOther,  // nothing imported yet: ask, then import again with a SameId
     Failed          // see ImportResult::error
 };
+
+// What to do when the id belongs to an imported course with another title, so
+// that it can be a renamed version of it or a different course.
+enum class SameId { Ask, Replace, KeepBoth };
 
 struct ImportResult {
     ImportStatus status = ImportStatus::Failed;
     std::string courseId;
     std::string title;
+    std::string otherTitle;     // SameIdAsOther: the course that has the id
     std::string error;
     int missingImages = 0;      // images of the course that could not be copied
 };
 
 // Checks that `sourcePath` is a course file and copies it into decks/study,
-// with its images.
-ImportResult ImportCourse(const std::string& sourcePath);
+// with its images. A different course with the same id gets an id of its own, so
+// it never replaces the other one or shares its progress.
+ImportResult ImportCourse(const std::string& sourcePath, SameId sameId = SameId::Ask);
 
 // ---- Small helpers for the screens -------------------------------------------
 

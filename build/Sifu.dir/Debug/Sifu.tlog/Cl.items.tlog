@@ -4,6 +4,7 @@ C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\parser\CourseTo
 C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\DeckFolders.cpp;C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\build\Sifu.dir\Debug\DeckFolders.obj
 C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\DeckStorage.cpp;C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\build\Sifu.dir\Debug\DeckStorage.obj
 C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Evaluator.cpp;C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\build\Sifu.dir\Debug\Evaluator.obj
+C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Profile.cpp;C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\build\Sifu.dir\Debug\Profile.obj
 C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\storage\Progress.cpp;C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\build\Sifu.dir\Debug\Progress.obj
 C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\backend\writer\CourseWriter.cpp;C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\build\Sifu.dir\Debug\CourseWriter.obj
 C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\main.cpp;C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\build\Sifu.dir\Debug\main.obj
@@ -59,3 +60,4 @@ C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\progress\Pro
 C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\shell\Sidebar\Sidebar.cpp;C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\build\Sifu.dir\Debug\Sidebar.obj
 C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\shell\TopBar\TopBar.cpp;C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\build\Sifu.dir\Debug\TopBar.obj
 C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\study_mode\StudyModeScreen.cpp;C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\build\Sifu.dir\Debug\StudyModeScreen.obj
+C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\src\ui\screens\user_details\UserDetailsScreen.cpp;C:\Personal\Nust\Smester-1\Courses\FoCP\Project\sifu\build\Sifu.dir\Debug\UserDetailsScreen.obj

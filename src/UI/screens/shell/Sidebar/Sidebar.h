@@ -8,8 +8,6 @@ enum class SidebarItem {
     Dashboard,
     MyDecks,
     Explore,
-    DesignMode,
-    StudyMode,
     Progress,
     Settings
 };

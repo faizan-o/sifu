@@ -28,7 +28,7 @@ MyDecksScreen::MyDecksScreen(GLFWwindow* window)
     const float contentH = static_cast<float>(winH);
     const float topBarH = Constants::TopBarHeight * k;
 
-    BeginPanel("LumenLearn - My decks", ImVec2(sidebarW, 0), ImVec2(contentW, contentH),
+    BeginPanel("Fractal - My decks", ImVec2(sidebarW, 0), ImVec2(contentW, contentH),
                Colors::WindowBackground, false);
 
     TopBar();
