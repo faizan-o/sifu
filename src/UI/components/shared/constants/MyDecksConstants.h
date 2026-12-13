@@ -5,7 +5,7 @@
 
 using std::string;
 
-// Texts and layout numbers for the app shell (sidebar + top bar) and the "My lesson" screen.
+// Texts and layout numbers for the app shell (sidebar + top bar) and the "My courses" screen.
 // "Design pixels" means: the size at the base window (1100 x 800).
 // At run time every one of them is multiplied by TextScale(), so the layout grows and shrinks with the window.
 // ("\xC2\xB7" is the middle dot character, "\xE2\x86\x93" is a down arrow.)
@@ -16,9 +16,9 @@ namespace Constants {
     inline const string LogoTagLine = "Learn. Create. Explore.";
     inline const string LogoShort = "F";
 
-    inline const string NavMyDecks = "My decks";
+    inline const string NavMyDecks = "My courses";
     inline const string NavDashboard = "Dashboard";
-    inline const string NavExplore = "Explore decks";
+    inline const string NavExplore = "Explore courses";
     inline const string NavProgress = "Progress";
     inline const string NavSettings = "Settings";
 
@@ -27,14 +27,14 @@ namespace Constants {
     inline constexpr float SidebarCompactBreakpoint = 1000.0f;  // real window width in pixels: narrower -> icons only
 
     // ---- Top bar -------------------------------------------------------
-    inline const string NewDeckLabel = "+ New deck";
+    inline const string NewDeckLabel = "+ New course";
     inline constexpr float TopBarHeight = 60.0f;
 
-    // ---- My decks page ---------------------------------------------------
-    inline const string MyDecksTitle = "My decks";
-    inline const string MyDecksSubtitle = "Your ideas, organized. Create, edit, and share your lessons.";
-    inline const string ImportDeckLabel = "\xE2\x86\x93 Import deck";
-    inline const string CreateDeckLabel = "+ Create deck";
+    // ---- My courses page ---------------------------------------------------
+    inline const string MyDecksTitle = "My courses";
+    inline const string MyDecksSubtitle = "Your ideas, organized. Create, edit, and share your courses.";
+    inline const string ImportDeckLabel = "\xE2\x86\x93 Import course";
+    inline const string CreateDeckLabel = "+ Create course";
 
     inline constexpr int   DecksPerPage = 6;
 
@@ -47,13 +47,13 @@ namespace Constants {
     inline constexpr int   DeckGridMaxColumns = 4;
     inline constexpr float DeckGridGap = 17.0f;
 
-    // ---- Empty library (shown instead of the deck grid when there are no decks) -------
+    // ---- Empty library (shown instead of the deck grid when there are no courses) -------
     inline const string EmptyLibraryImage = "assets/images/primary.png";
     inline const string EmptyLibraryTitle = "Your next big idea starts here.";
-    inline const string EmptyLibrarySubtitle = "Create your first deck, or import a lesson someone shared with you.";
-    inline const string EmptyLibraryCreate = "+ Create your first deck";
-    inline const string EmptyLibraryImport = "\xE2\x86\x93 Import a deck";
-    inline const string EmptyLibraryNote = "A place for every lesson you haven't imagined yet.";
+    inline const string EmptyLibrarySubtitle = "Create your first course, or import one someone shared with you.";
+    inline const string EmptyLibraryCreate = "+ Create your first course";
+    inline const string EmptyLibraryImport = "\xE2\x86\x93 Import a course";
+    inline const string EmptyLibraryNote = "A place for every course you haven't imagined yet.";
     inline constexpr float EmptyLibraryHeight = 450.0f;      // design pixels
     inline constexpr float EmptyLibraryBottomGap = 40.0f;    // empty space under the card
 }

@@ -146,7 +146,7 @@ void OrderingDesignerScreen(TCard& card) {
 
     const bool canAdd = (int)card.items.size() < MaxItems;
     if (FlatButton("+ Add item", ImVec2(S(120.0f), S(36.0f)), ButtonKind::Soft, false, canAdd))
-        card.items.push_back({ state.lesson.NewId(), "" });
+        card.items.push_back({ state.course.NewId(), "" });
 
     Gap(10.0f);
     CheckToggle("Students can retry this activity", card.allowRetry);

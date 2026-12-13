@@ -7,6 +7,7 @@
  *   #Begin Deck "Introduction"         -> Begin          (kind = "Deck", text = "Introduction")
  *   #End Deck                          -> End            (kind = "Deck")
  *   #RegisterAsset "images/box.png"    -> RegisterAsset  (text = "images/box.png")
+ *   #RegisterAsset "box.png" = iVBO... -> the same, with the image in value
  *   num_cards = 5                      -> Property       (text = "num_cards", value = "5")
  *
  * The tokenizer only checks the shape of each line. Whether blocks nest
@@ -35,7 +36,7 @@ struct Token {
     int line = 0;
     std::string kind;      // Begin / End: block kind as written ("Course", "Module", ...)
     std::string text;      // Begin: title, RegisterAsset: path, Property: key
-    std::string value;     // Property: value with escapes (\n, \\) already decoded
+    std::string value;     // Property: value with escapes (\n, \\) already decoded. RegisterAsset: base64 image
     int version = 0;       // Header: format version
 };
 

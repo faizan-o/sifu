@@ -21,7 +21,7 @@ void MyDecksFooter(int& page)
     const int first = (page - 1) * Constants::DecksPerPage;
     const int shown = std::clamp(total - first, 0, Constants::DecksPerPage);
     const std::string summary = std::to_string(shown) + " of " + std::to_string(total) +
-                                (total == 1 ? " deck" : " decks");
+                                (total == 1 ? " course" : " courses");
     Paragraph(summary, ImVec2(start.x, centerY), padX, 0.0f, Alignment::LEFT, Colors::Gray, 0.63f);
 
     page = Pagination(ImVec2(start.x + availX - padX, centerY), page, MyDecksPageCount(), 0.66f);

@@ -7,6 +7,7 @@ namespace Font {
 	extern ImFont* Regular;
 	extern ImFont* Medium;
 	extern ImFont* Bold;
+	extern ImFont* Code;      // all letters equally wide
 
 	void Initialize();
 

@@ -155,18 +155,17 @@ void McqDesignerScreen(TCard& card) {
     const bool canAdd = (int)card.options.size() < MaxOptions;
 
     if (FlatButton("+ Add option", ImVec2(S(120.0f), S(36.0f)), ButtonKind::Neutral, false, canAdd))
-        card.options.push_back({ state.lesson.NewId(), "", false });
+        card.options.push_back({ state.course.NewId(), "", false });
 
-    const char* imageLabel = card.showImage ? "- Question image" : "+ Question image";
-    const float imageW = S(150.0f);
-    ImGui::SameLine(rowStartX + width - imageW);
-    if (FlatButton(imageLabel, ImVec2(imageW, S(36.0f)), ButtonKind::Neutral))
-        card.showImage = !card.showImage;
-
-    if (card.showImage) {
+    if (CardHasImage(card)) {
         Gap(8.0f);
-        FieldLabel("Question image");
-        TextField("##image_path", card.imagePath, width, "Path to a PNG or JPG file, e.g. assets/images/ramp.png");
+        CardImageField(card, "Question image");
+    }
+    else {
+        const float imageW = S(150.0f);
+        ImGui::SameLine(rowStartX + width - imageW);
+        if (FlatButton("+ Question image", ImVec2(imageW, S(36.0f)), ButtonKind::Neutral))
+            PickCardImage(card);
     }
 
     // ---- Explanation ------------------------------------------------------

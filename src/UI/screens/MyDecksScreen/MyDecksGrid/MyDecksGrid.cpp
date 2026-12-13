@@ -40,7 +40,7 @@ void MyDecksGrid(int page)
         switch (action)
         {
         case DeckAction::Open:
-        case DeckAction::Edit:   OpenDeckAction(deck.path); break;
+        case DeckAction::Edit:   OpenCourseAction(deck.path); break;
         case DeckAction::Export: ExportDeckAction(deck.path); break;
         case DeckAction::Delete: DeleteDeckAction(deck.path, deck.title); break;
         case DeckAction::None:   break;

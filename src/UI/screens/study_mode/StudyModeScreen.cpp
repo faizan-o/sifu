@@ -1,11 +1,13 @@
 /* StudyModeScreen.cpp
  *
- * The student's home: the lesson to continue, the streak, and what is next.
+ * The student's home: the deck to continue, the streak, and what is next.
  */
 #include "StudyModeScreen.h"
 #include "../../actions/DeckActions.h"
 #include "../../components/student/StudentWidgets.h"
+#include "../../../backend/storage/DeckStorage.h"
 
+#include <algorithm>
 #include <functional>
 #include <vector>
 
@@ -17,9 +19,9 @@ using UI::ButtonKind;
 namespace {
     ImU32 U32(ImVec4 c) { return ImGui::ColorConvertFloat4ToU32(c); }
 
-    // The big dark card: the lesson studied last, or how to get one. Returns
-    // what to do if its button was pressed.
-    std::function<void()> ContinueCard(const vector<Lesson>& started, bool anyLessons) {
+    // The big dark card: the deck studied last, the next one of a started course,
+    // or how to get a course. Returns what to do if its button was pressed.
+    std::function<void()> ContinueCard(const vector<Lesson>& started, const vector<const TCourse*>& courses) {
         const ImVec4 soft = UI::WithAlpha(White, 0.82f);
         Box(31, 162, 597, 193, Ink, 10);
 
@@ -43,12 +45,27 @@ namespace {
             return nullptr;
         }
 
+        // The last deck was finished: the next one of that course.
+        Lesson next;
+        if (!courses.empty() && IsCourseStarted(*courses.front()) && NextDeck(*courses.front(), next)) {
+            Label("UP NEXT", 51, 188, 8.0f, soft, Font::Medium);
+            Label(next.deck->name, 51, 228, 24.0f, White, Font::Bold, 552);
+            Label(DeckPlace(next), 51, 259, 11.0f, soft, nullptr, 552);
+            ProgressBar(51, 286, 552, (float)CoursePercent(*next.course), Track);
+            if (Button("Continue course", 51, 308, 174, 33, ButtonKind::Accent, true)) {
+                const string course = next.course->id;
+                return [course]() { OpenCoursePathAction(course); };
+            }
+            return nullptr;
+        }
+
+        const bool any = !StudyCourses().empty();
         Label("GET STARTED", 51, 188, 8.0f, soft, Font::Medium);
-        Label(anyLessons ? "Pick a lesson to start" : "Import your first lesson", 51, 228, 24.0f, White, Font::Bold, 552);
-        Label(anyLessons ? "Choose one below, or browse everything you have."
+        Label(any ? "Pick a course to start" : "Import your first course", 51, 228, 24.0f, White, Font::Bold, 552);
+        Label(any ? "Choose one below, or browse everything you have."
                          : "Open a .fractal file someone shared with you.", 51, 259, 11.0f, soft, nullptr, 552);
-        if (Button(anyLessons ? "Browse lessons" : "Import a deck", 51, 308, 174, 33, ButtonKind::Accent, true)) {
-            if (anyLessons)
+        if (Button(any ? "Browse courses" : "Import a course", 51, 308, 174, 33, ButtonKind::Accent, true)) {
+            if (any)
                 return []() { SearchLessonsAction(""); };
             return []() { ImportDeckAction(); };
         }
@@ -79,13 +96,13 @@ namespace {
                 dl->AddCircleFilled(center, UI::S(1.2f), U32(Ink));
         }
         Label(today ? "You studied today. Come back tomorrow!"
-            : streak == 0 ? "One lesson today gets it going." : "One lesson today keeps your streak alive.", 667, 325, 9.0f, Teal);
+            : streak == 0 ? "One deck today gets it going." : "One deck today keeps your streak alive.", 667, 325, 9.0f, Teal);
     }
 
     void Stats() {
         const string values[3] = { std::to_string(CompletedLessons().size()), PercentText(AverageScore()),
                                    PercentText(OverallPercent()) };
-        const char* const labels[3] = { "Lessons completed", "Average score", "Overall progress" };
+        const char* const labels[3] = { "Decks completed", "Average score", "Overall progress" };
         for (int i = 0; i < 3; i++) {
             const float x = 31.0f + 305.0f * i;
             Box(x, 375, 287, 78, White, 8, true);
@@ -94,14 +111,21 @@ namespace {
         }
     }
 
-    // Other started lessons first, then new ones. Finished ones are in Explore.
-    vector<Lesson> NextLessons(const vector<Lesson>& lessons, const vector<Lesson>& started) {
-        vector<Lesson> out(started.begin() + (started.empty() ? 0 : 1), started.end());
-        for (const Lesson& lesson : lessons)
-            if (!IsLessonStarted(lesson) && !IsLessonCompleted(lesson))
-                out.push_back(lesson);
-        if (out.size() > 3)
-            out.resize(3);
+    // Unfinished courses: last studied first, then new ones.
+    vector<const TCourse*> OpenCourses() {
+        const auto lastStudied = [](const TCourse& course) {
+            string last;
+            for (const LessonProgress& p : AllProgress())
+                if (p.courseId == course.id)
+                    last = std::max(last, p.lastStudied);
+            return last;
+        };
+        vector<const TCourse*> out;
+        for (const StoredCourse& stored : StudyCourses())
+            if (!IsCourseFinished(stored.course))
+                out.push_back(&stored.course);
+        std::stable_sort(out.begin(), out.end(), [&](const TCourse* a, const TCourse* b) {
+            return lastStudied(*a) > lastStudied(*b); });
         return out;
     }
 }
@@ -114,25 +138,24 @@ void StudyModeScreen(GLFWwindow* window) {
             "Welcome back, " + FirstName() + ". A little learning goes a long way.", true))
         action = []() { ImportDeckAction(); };
 
-    const vector<Lesson> lessons = AllLessons();
+    const vector<const TCourse*> courses = OpenCourses();
     const vector<Lesson> started = LessonsInProgress();
-    if (auto chosen = ContinueCard(started, !lessons.empty()))
+    if (auto chosen = ContinueCard(started, courses))
         action = chosen;
     StreakCard();
     Stats();
 
-    Label("Keep exploring", 31, 486, 14.5f, Ink, Font::Medium);
-    if (Link("Browse all lessons", 928, 487, true))
+    Label("Your courses", 31, 486, 14.5f, Ink, Font::Medium);
+    if (Link("Browse all courses", 928, 487, true))
         action = []() { SearchLessonsAction(""); };
 
-    const vector<Lesson> next = NextLessons(lessons, started);
-    if (next.empty())
-        Label(lessons.empty() ? "Lessons you import show up here." : "Nothing new to start. Import a deck to keep going.",
+    if (courses.empty())
+        Label(StudyCourses().empty() ? "Courses you import show up here." : "Nothing left to study. Import a course to keep going.",
             31, 525, 11.0f, Gray);
-    for (int i = 0; i < (int)next.size(); i++) {
-        if (LessonCard(next[i], 31.0f + 305.0f * i, 513.0f)) {
-            const string course = next[i].course->id, deck = next[i].deck->id;
-            action = [course, deck]() { OpenLessonAction(course, deck); };
+    for (int i = 0; i < std::min<int>((int)courses.size(), 3); i++) {
+        if (CourseCard(*courses[i], 31.0f + 305.0f * i, 513.0f)) {
+            const string course = courses[i]->id;
+            action = [course]() { OpenCoursePathAction(course); };
         }
     }
     RecentlyCompleted(770);

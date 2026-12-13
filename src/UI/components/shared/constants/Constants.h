@@ -33,7 +33,7 @@ namespace Constants {
 	inline const string OnBoardingHeroSectionHeading3 = "Explore.";
 	inline const string HeroTextSectionTagLine1 = "A LITTLE CURIOSITY. LIMITLESS POSSIBILITY.";
 	inline const string HeroTextSectionTagLine2 = "Big Ideas Start With A Little Discovery.";
-	inline const string HeroTextSectionParagraph1 = "Create interactive lessons or explore the world through them.";
+	inline const string HeroTextSectionParagraph1 = "Create interactive courses or explore the world through them.";
 	inline const string HeroTextSectionParagraph2 = "A free learning space for curious minds and inspiring teachers.";
 
 	inline const float BaseWindowWidth = 1100.0f;

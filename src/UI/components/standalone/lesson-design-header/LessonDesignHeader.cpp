@@ -7,55 +7,14 @@
 #include "../../shared/constants/Colors.h"
 #include "../../shared/fonts/Font.h"
 #include "../../../screens/LessonDesigner/DesignerState.h"
-#include "../../../dialogs/Dialog.h"
 #include "../../../actions/DeckActions.h"
 
 using namespace UI;
 
 namespace {
-    inline const string MyDecks = "My decks";
+    inline const string MyCourses = "My courses";
     inline const string ChangesSaved = "All changes saved";
     inline const string ChangesUnsaved = "Unsaved changes";
-
-    const char* const SettingsPopup = "##deck_settings";
-    const char* const Levels[] = { "Not set", "Beginner", "Intermediate", "Advanced" };
-    const int LevelCount = 4;
-
-    // Everything about the deck that is not a card.
-    void DeckSettingsPopup() {
-        if (!BeginDialog(SettingsPopup, "Deck settings"))
-            return;
-
-        TLesson& lesson = Designer().lesson;
-        const float w = ImGui::GetContentRegionAvail().x;
-
-        FieldLabel("Deck name");
-        TextField("##deckname", lesson.name, w, "e.g. Loops");
-        Gap(8.0f);
-        FieldLabel("Description");
-        TextField("##deckdesc", lesson.description, w, "One line shown on the deck");
-        Gap(8.0f);
-        FieldLabel("Subject");
-        TextField("##decksubject", lesson.category, w, "e.g. Physics");
-        Gap(8.0f);
-        FieldLabel("Level");
-        int level = 0;
-        for (int i = 1; i < LevelCount; i++)
-            if (lesson.level == Levels[i])
-                level = i;
-        if (Dropdown("##decklevel", level, Levels, LevelCount, w))
-            lesson.level = level == 0 ? "" : Levels[level];
-        Gap(8.0f);
-        FieldLabel("Symbol");
-        TextField("##deckicon", lesson.icon, w, "A few characters, e.g. for or *p");
-        Gap(14.0f);
-
-        if (FlatButton("Save", ImVec2(w, S(36.0f)), ButtonKind::Primary)) {
-            ImGui::CloseCurrentPopup();
-            SaveDesignerDeck();
-        }
-        EndDialog();
-    }
 
     // Undo / redo share one rounded "pill" with two click areas.
     void UndoRedoButtons(ImVec2 pos, ImVec2 size) {
@@ -95,19 +54,19 @@ void LessonDesignHeader(ImVec2 size, float titlePosX) {
     const ImVec2 origin = ImGui::GetWindowPos();
     const float centerY = size.y * 0.5f;
 
-    // ---- "< My decks" ------------------------------------------------------
+    // ---- "< My courses" ------------------------------------------------------
     {
         const float px = 12.0f;
-        const ImVec2 textSize = MeasureText(MyDecks, Font::Medium, px);
+        const ImVec2 textSize = MeasureText(MyCourses, Font::Medium, px);
         const float chevron = textSize.y * 0.55f;
         const float gap = S(8.0f);
 
         ImVec2 pos(S(24.0f), centerY - textSize.y * 0.5f);
         ImGui::SetCursorPos(pos);
-        if (ImGui::InvisibleButton("##mydecks", ImVec2(chevron + gap + textSize.x, textSize.y))) {
+        if (ImGui::InvisibleButton("##back", ImVec2(chevron + gap + textSize.x, textSize.y))) {
             // Save edits before leaving. If that fails, stay here so nothing is lost.
             CommitHistory(true);
-            if (!state.unsaved || SaveDesignerDeck())
+            if (!state.unsaved || SaveDesignerCourse())
                 GoToRoute(Screen::SCR_DECK_LIBRARY);
         }
         HandCursorIfHovered();
@@ -115,16 +74,18 @@ void LessonDesignHeader(ImVec2 size, float titlePosX) {
         const ImVec4 color = ImGui::IsItemHovered() ? Colors::PrimaryDarkColor : Colors::Gray;
         const ImVec2 screen(origin.x + pos.x, origin.y + pos.y);
         DrawChevronLeft(dl, ImVec2(screen.x + chevron * 0.5f, screen.y + textSize.y * 0.5f), chevron, ImGui::ColorConvertFloat4ToU32(color));
-        DrawLabel(ImVec2(screen.x + chevron + gap, screen.y), MyDecks, px, Font::Medium, color);
+        DrawLabel(ImVec2(screen.x + chevron + gap, screen.y), MyCourses, px, Font::Medium, color);
     }
 
-    // ---- Lesson title + save status ---------------------------------------
-    const ImVec2 titleSize = MeasureText(state.lesson.name, Font::Bold, 18.0f);
-    DrawLabel(ImVec2(origin.x + titlePosX, origin.y + centerY - titleSize.y * 0.5f),
-        state.lesson.name, 18.0f, Font::Bold, Colors::PrimaryDarkColor);
-
+    // ---- Course title + save status ---------------------------------------
     const string& status = state.unsaved ? ChangesUnsaved : ChangesSaved;
     const ImVec2 statusSize = MeasureText(status, Font::Medium, 11.0f);
+    const float buttonsW = S(64.0f + 62.0f + 92.0f + 92.0f + 100.0f + 40.0f + 28.0f);
+    const string title = FitLabel(state.course.title, Font::Bold, 18.0f,
+        size.x - buttonsW - titlePosX - statusSize.x - S(48.0f));
+    const ImVec2 titleSize = MeasureText(title, Font::Bold, 18.0f);
+    DrawLabel(ImVec2(origin.x + titlePosX, origin.y + centerY - titleSize.y * 0.5f),
+        title, 18.0f, Font::Bold, Colors::PrimaryDarkColor);
     DrawLabel(ImVec2(origin.x + titlePosX + titleSize.x + S(28.0f), origin.y + centerY - statusSize.y * 0.5f),
         status, 11.0f, Font::Medium, state.unsaved ? Colors::Secondary : Colors::PrimaryLightColor);
 
@@ -145,7 +106,7 @@ void LessonDesignHeader(ImVec2 size, float titlePosX) {
 
     ImGui::SetCursorPos(ImVec2(x, y));
     if (FlatButton(Constants::BUTTON_SAVE.c_str(), ImVec2(wSave, h), ButtonKind::Neutral))
-        SaveDesignerDeck();
+        SaveDesignerCourse();
     x += wSave + spacing;
 
     ImGui::SetCursorPos(ImVec2(x, y));
@@ -156,15 +117,12 @@ void LessonDesignHeader(ImVec2 size, float titlePosX) {
 
     ImGui::SetCursorPos(ImVec2(x, y));
     if (FlatButton("Export", ImVec2(wExport, h), ButtonKind::Primary)) {
-        if (SaveDesignerDeck())
+        if (SaveDesignerCourse())
             ExportDeckAction(state.path);
     }
     x += wExport + spacing;
 
     ImGui::SetCursorPos(ImVec2(x, y));
-    if (FlatButton("Settings", ImVec2(wSettings, h), ButtonKind::Neutral) || state.askForName) {
-        state.askForName = false;
-        ImGui::OpenPopup(SettingsPopup);
-    }
-    DeckSettingsPopup();
+    if (FlatButton("Settings", ImVec2(wSettings, h), ButtonKind::Neutral))
+        SelectCourse();
 }

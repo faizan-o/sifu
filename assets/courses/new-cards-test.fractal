@@ -1,0 +1,184 @@
+Fractal 2
+// Try every new card type: images inside the file, fill in the blanks, collect the gems, time bomb.
+
+#Begin Course "New Cards Test"
+num_modules = 1
+course_id = 7c41d2e89ab0356f
+category = Computer Science
+level = Beginner
+author = Fractal
+description = One card of every new kind, to try them out.
+created = 2026-12-13T00:00:00Z
+modified = 2026-12-13T00:00:00Z
+next_id = 12
+
+#RegisterAsset "variable-box.png" = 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
+
+    #Begin Module "New cards"
+    num_decks = 1
+    module_id = m1
+
+        #Begin Deck "Try the new cards"
+        num_cards = 9
+        deck_id = d2
+        description = Images, fill in the blanks and collect the gems.
+
+            #Begin Card "A variable is a box"
+            card_id = c3
+            type = explanation
+            heading = A variable is a box
+            body = A variable keeps one value under a name.\nThis card tests a description and an image together. The image is stored inside the course file.\nKey idea: The name stays the same, the value can change.
+            image = variable-box.png
+            #End Card
+
+            #Begin Card "Only an image"
+            card_id = c4
+            type = explanation
+            heading = Only an image, no description
+            image = variable-box.png
+            #End Card
+
+            #Begin Card "Declare a variable"
+            card_id = c5
+            type = fill_blank
+            heading = Store an age
+            instructions = Drag the right type and value into the code.
+            code = |__ age = __;
+            blank = int
+            blank = 18
+            extra = string
+            extra = "18"
+            allow_retry = true
+            #End Card
+
+            #Begin Card "Print 0 to 4"
+            card_id = c6
+            type = fill_blank
+            heading = Print the numbers 0 to 4
+            code = |#include <iostream>
+            code = |using namespace std;
+            code = |
+            code = |int main() {
+            code = |    for (int __ = 0; i < __; i++) {
+            code = |        cout __ i << endl;
+            code = |    }
+            code = |    return __;
+            code = |}
+            blank = i
+            blank = 5
+            blank = <<
+            blank = 0
+            extra = 4
+            extra = >>
+            extra = j
+            allow_retry = true
+            #End Card
+
+            #Begin Card "Swap two values (one try)"
+            card_id = c7
+            type = fill_blank
+            heading = Swap a and b
+            instructions = You only get one try here. Two options are the same, and either one fits.
+            code = |int temp = __;
+            code = |a = __;
+            code = |b = __;
+            blank = a
+            blank = b
+            blank = temp
+            extra = a
+            extra = 0
+            allow_retry = false
+            #End Card
+
+            #Begin Card "Straight ahead"
+            card_id = c8
+            type = grid
+            heading = Help Ember collect the gems
+            instructions = The loop repeats its two lines for as long as there is a tile ahead.
+            grid = 6 x 5
+            character = fox
+            start = 1, 3
+            facing = right
+            gem = 3, 3
+            gem = 5, 3
+            line = while
+            line = inside
+            line = inside
+            allow_retry = true
+            #End Card
+
+            #Begin Card "Around the corner"
+            card_id = c9
+            type = grid
+            heading = Help Bit collect every gem
+            grid = 8 x 6
+            character = robot
+            start = 1, 6
+            facing = right
+            gem = 4, 6
+            gem = 8, 6
+            gem = 8, 3
+            gem = 5, 1
+            gem = 2, 1
+            line = while
+            line = inside
+            line = inside
+            line = blank
+            line = while
+            line = inside
+            line = inside
+            line = blank
+            line = while
+            line = inside
+            line = inside
+            allow_retry = true
+            #End Card
+
+            #Begin Card "Pip gets one try"
+            card_id = c10
+            type = grid
+            heading = Help Pip collect the gem
+            instructions = You only get one try. Plan the whole way before you run it.
+            grid = 5 x 3
+            character = frog
+            start = 5, 3
+            facing = up
+            gem = 1, 1
+            line = while
+            line = inside
+            line = blank
+            line = while
+            line = inside
+            line = blank
+            allow_retry = false
+            #End Card
+
+            #Begin Card "Stop the bomb"
+            card_id = c11
+            type = time_bomb
+            heading = Stop the bomb!
+            seconds = 30
+            ask = Which type stores whole numbers?
+            options = float, int, string, bool
+            answer = 2
+            ask = What does 7 / 2 give with two ints?
+            options = 3, 3.5, 4
+            answer = 1
+            ask = Which operator compares two values?
+            options = =, ==, :=
+            answer = 2
+            ask = How often does for (int i = 0; i < 3; i++) run its body?
+            options = 2 times, 3 times, 4 times
+            answer = 2
+            ask = What is the index of the first element of an array?
+            options = 0, 1, -1
+            answer = 1
+            shuffle = true
+            allow_retry = true
+            #End Card
+
+        #End Deck
+
+    #End Module
+
+#End Course

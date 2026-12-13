@@ -60,7 +60,8 @@ DeckAction DeckCard(int index, const DeckData& deck, ImVec2 pos, ImVec2 size)
     const ImVec2 tagSize = TagSize(deck.subject, TagScale);
     Tag(deck.subject, ImVec2(padX, TagCenterY * k - tagSize.y * 0.5f), TagStyle::Primary, TagScale);
 
-    const std::string quick = std::to_string(deck.cards) + " cards \xC2\xB7 " + std::to_string(deck.minutes) + " min";
+    const std::string cards = std::to_string(deck.cards) + (deck.cards == 1 ? " card" : " cards");
+    const std::string quick = cards + " \xC2\xB7 " + std::to_string(deck.minutes) + " min";
     Paragraph(quick, ImVec2(0, TagCenterY * k), padX + tagSize.x + 8.0f * k, 0.0f, Alignment::LEFT,
               Colors::Gray, 0.52f);
 
@@ -71,8 +72,8 @@ DeckAction DeckCard(int index, const DeckData& deck, ImVec2 pos, ImVec2 size)
     Paragraph(FitText(deck.description, textWidth, SmallTextScale),
               ImVec2(0, DescCenterY * k), padX, 0.0f, Alignment::LEFT, Colors::Gray, SmallTextScale);
 
-    const std::string info = std::to_string(deck.cards) + " cards \xC2\xB7 " + std::to_string(deck.minutes)
-                           + " min \xC2\xB7 Edited " + deck.edited;
+    const std::string info = std::to_string(deck.decks) + (deck.decks == 1 ? " deck" : " decks") + " \xC2\xB7 " + cards
+                           + " \xC2\xB7 Edited " + deck.edited;
     Paragraph(FitText(info, textWidth, 0.58f),
               ImVec2(0, InfoCenterY * k), padX, 0.0f, Alignment::LEFT,
               Colors::WithAlpha(Colors::Gray, 0.85f), 0.58f);

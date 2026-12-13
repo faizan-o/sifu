@@ -17,6 +17,47 @@ namespace
     std::unordered_map<std::string, Image::Texture> g_TextureCache;
 }
 
+const Image::Texture* Image::FindTexture(const std::string& key)
+{
+    const auto it = g_TextureCache.find(key);
+    return it == g_TextureCache.end() ? nullptr : &it->second;
+}
+
+const Image::Texture* Image::LoadTextureFromMemory(const std::string& key, const std::string& bytes)
+{
+    if (const Texture* loaded = FindTexture(key))
+        return loaded;
+
+    // Always 4 channels, so grey images do not come out red.
+    Texture texture;
+    int fileChannels = 0;
+    stbi_set_flip_vertically_on_load(false);
+    unsigned char* data = stbi_load_from_memory(
+        reinterpret_cast<const unsigned char*>(bytes.data()), static_cast<int>(bytes.size()),
+        &texture.width, &texture.height, &fileChannels, 4);
+    if (!data)
+    {
+        std::cerr << "[ImageUtils] Failed to read: " << key << std::endl;
+        return nullptr;
+    }
+
+    GLint previousTexture = 0;
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &previousTexture);
+    glGenTextures(1, &texture.id);
+    glBindTexture(GL_TEXTURE_2D, texture.id);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, texture.width, texture.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+    glGenerateMipmap(GL_TEXTURE_2D);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glBindTexture(GL_TEXTURE_2D, previousTexture);
+    stbi_image_free(data);
+
+    texture.channels = 4;
+    return &g_TextureCache.emplace(key, texture).first->second;
+}
+
 Image::Texture* Image::LoadTexture(const std::string& path)
 {
     // Return cached texture if already loaded.

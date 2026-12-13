@@ -2,6 +2,7 @@
 
 #include "DeckStorage.h"
 #include "DeckFolders.h"
+#include "CourseImages.h"
 #include "Evaluator.h"
 #include "../parser/CourseParser.h"
 #include "../writer/CourseWriter.h"
@@ -77,7 +78,7 @@ namespace {
         name = name.substr(0, 60);
         while (!name.empty() && name.back() == '-')
             name.pop_back();
-        return name.empty() ? "deck" : name;
+        return name.empty() ? "course" : name;
     }
 
     // First free path: name.fractal, name-2.fractal, name-3.fractal, ...
@@ -121,6 +122,8 @@ namespace {
     int CopyImages(const TCourse& course, const fs::path& folder, bool replace = false) {
         int missing = 0;
         for (const TAsset& asset : course.assets) {
+            if (asset.data)
+                continue;              // it is in the course file
             const fs::path relative = fs::u8path(asset.path).lexically_normal();
             if (relative.is_absolute())
                 continue;              // opened from where it is
@@ -226,40 +229,18 @@ namespace {
         courses = std::move(out);
     }
 
-    TDeck* FirstDeck(TCourse& course) {
-        for (TModule& module : course.modules)
-            if (!module.decks.empty())
-                return &module.decks.front();
-        return nullptr;
-    }
-
-    // A course file holding one module with one empty deck.
-    TCourse NewDeckCourse() {
+    // A course holding one empty module.
+    TCourse NewCourse(const string& title) {
         TCourse course;
         course.id = NewCourseId();
+        course.title = title;
         course.created = CurrentTimestamp();
 
         TModule module;
-        module.id = "m" + std::to_string(course.nextId++);
-        TDeck deck;
-        deck.id = "d" + std::to_string(course.nextId++);
-        module.decks.push_back(deck);
+        module.id = "m" + std::to_string(course.NewId());
+        module.title = "Module 1";
         course.modules.push_back(module);
         return course;
-    }
-
-    bool LoadForEditing(const string& path, TCourse& course, string& error) {
-        CourseParseResult result = LoadCourseFile(path);
-        if (!result.ok) {
-            error = result.errors.empty() ? "could not read " + path : FormatParseMessage(result.errors.front());
-            return false;
-        }
-        course = std::move(result.course);
-        if (!FirstDeck(course)) {
-            error = "there is no deck in " + path;
-            return false;
-        }
-        return true;
     }
 }
 
@@ -283,47 +264,31 @@ const vector<StoredCourse>& CreatedDecks() {
     return g_Created.courses;
 }
 
-bool CreateDeck(const string& name, string& path, string& error) {
-    TDeck deck;
-    deck.name = name;
+bool CreateCourse(const string& title, string& path, string& error) {
+    TCourse course = NewCourse(title);
     path.clear();
-    return SaveDeck(path, deck, error);
+    return SaveCourse(path, course, error);
 }
 
-bool LoadDeck(const string& path, TDeck& deck, string& error) {
-    TCourse course;
-    if (!LoadForEditing(path, course, error))
+bool LoadCourse(const string& path, TCourse& course, string& error) {
+    CourseParseResult result = LoadCourseFile(path);
+    if (!result.ok) {
+        error = result.errors.empty() ? "could not read " + path : FormatParseMessage(result.errors.front());
         return false;
-
-    deck = *FirstDeck(course);
-    deck.nextId = course.nextId;     // new cards get ids nothing else in the file uses
+    }
+    course = std::move(result.course);
+    EmbedImages(course);             // from older versions; saved with the next change
     return true;
 }
 
-bool SaveDeck(string& path, TDeck& deck, string& error) {
+bool SaveCourse(string& path, TCourse& course, string& error) {
     std::error_code ec;
     const bool exists = !path.empty() && fs::exists(fs::u8path(path), ec);
 
-    // Start from the file, so anything the designer does not edit is kept.
-    TCourse course;
-    if (!exists)
-        course = NewDeckCourse();
-    else if (!LoadForEditing(path, course, error))
-        return false;
+    if (course.title.find_first_not_of(" \t") == string::npos)
+        course.title = "Untitled";
 
-    if (deck.name.find_first_not_of(" \t") == string::npos)
-        deck.name = "Untitled deck";
-
-    TDeck& stored = *FirstDeck(course);
-    deck.id = stored.id;
-    stored = deck;
-
-    course.nextId = std::max(course.nextId, deck.nextId);
-    for (const TCard& card : deck.cards)
-        course.nextId = std::max(course.nextId, card.id + 1);
-    deck.nextId = course.nextId;
-
-    // A copy of another deck's file: from now on it is a deck of its own.
+    // A copy of another course's file: from now on it is a course of its own.
     for (const StoredCourse& other : CreatedDecks()) {
         if (exists && other.course.id == course.id && !fs::equivalent(fs::u8path(other.path), fs::u8path(path), ec)) {
             course.id = NewCourseId();
@@ -331,24 +296,14 @@ bool SaveDeck(string& path, TDeck& deck, string& error) {
             break;
         }
     }
-
-    course.category = deck.category;
-    course.level = deck.level;
     course.modified = CurrentTimestamp();
-    if (DeckCount(course) == 1) {
-        course.title = deck.name;
-        course.description = deck.description;
-        for (TModule& module : course.modules)
-            if (!module.decks.empty())
-                module.title = deck.name;
-    }
 
-    const string name = FileNameFor(deck.name);
+    const string name = FileNameFor(course.title);
     const string target = exists && IsNamedAfter(path, name) ? path : FreePath(CreatedFolder(), name);
     if (!SaveCourseFile(course, target, error))
         return false;
 
-    // Renamed: the deck is safely in its new file, so the old one can go.
+    // Renamed: the course is safely in its new file, so the old one can go.
     if (exists && target != path)
         fs::remove(fs::u8path(path), ec);
 
@@ -376,10 +331,13 @@ bool ExportDeck(const string& path, const string& destination, string& error) {
         error = "could not read " + path;
         return false;
     }
+
+    // An older course can still have its images in separate files.
+    CourseParseResult parsed = LoadCourseFile(path);
+    if (parsed.ok && EmbedImages(parsed.course) > 0)
+        text = WriteCourseText(parsed.course);
     if (!WriteFileSafely(destination, text, error))
         return false;
-
-    const CourseParseResult parsed = LoadCourseFile(path);
     if (parsed.ok)
         CopyImages(parsed.course, fs::u8path(destination).parent_path());
     return true;
@@ -455,7 +413,7 @@ ImportResult ImportCourse(const string& sourcePath, SameId sameId) {
         return result;
     }
 
-    // A course with images has a folder of its own, so that two courses can both
+    // A course with separate image files has a folder of its own, so that two courses can both
     // have an "images/ramp.png". Other courses are files in decks/study.
     const fs::path study = fs::u8path(StudyFolder());
     const string name = fs::u8path(sourcePath).stem().u8string();
@@ -463,7 +421,9 @@ ImportResult ImportCourse(const string& sourcePath, SameId sameId) {
     std::error_code ec;
     const bool ownFolder = existing && !fs::equivalent(fs::u8path(oldPath).parent_path(), study, ec);
     string target = oldPath;
-    if (!course.assets.empty() && !ownFolder) {
+    const bool separateImages = std::any_of(course.assets.begin(), course.assets.end(),
+        [](const TAsset& asset) { return !asset.data; });
+    if (separateImages && !ownFolder) {
         fs::path folder = study / fs::u8path(name);
         for (int n = 2; fs::exists(folder, ec); n++)
             folder = study / fs::u8path(name + "-" + std::to_string(n));
@@ -506,6 +466,6 @@ int EstimateMinutes(const TCourse& course) {
     for (const TModule& module : course.modules)
         for (const TDeck& deck : module.decks)
             for (const TCard& card : deck.cards)
-                minutes += card.type == CardType::Ordering ? 3 : 2;
+                minutes += card.type == CardType::Ordering || card.type == CardType::FillBlank || card.type == CardType::Grid || card.type == CardType::Predict || card.type == CardType::Circuit ? 3 : card.type == CardType::TimeBomb ? (card.bombSeconds + 59) / 60 : 2;
     return minutes;
 }

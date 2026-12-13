@@ -1,6 +1,13 @@
 /* CourseInterpreter.cpp */
 
 #include "CourseInterpreter.h"
+#include "../../types/CodeBlanks.h"
+#include "../../types/GridWorld.h"
+#include "../../types/TimeBomb.h"
+#include "../../types/CodeTrace.h"
+#include "../../types/Circuit.h"
+
+#include <sstream>
 
 #include <cerrno>
 #include <climits>
@@ -102,8 +109,25 @@ namespace {
         if (s == "explanation") { out = CardType::Explanation;    return true; }
         if (s == "mcq")         { out = CardType::MultipleChoice; return true; }
         if (s == "ordering")    { out = CardType::Ordering;       return true; }
-        if (s == "animation")   { out = CardType::Animation;      return true; }
+        if (s == "animation")   { out = CardType::Explanation;    return true; }   // removed type, keep its text
+        if (s == "fill_blank")  { out = CardType::FillBlank;      return true; }
+        if (s == "grid")        { out = CardType::Grid;           return true; }
+        if (s == "time_bomb")   { out = CardType::TimeBomb;       return true; }
+        if (s == "predict")     { out = CardType::Predict;        return true; }
+        if (s == "circuit")     { out = CardType::Circuit;        return true; }
         return false;
+    }
+
+    // Two numbers with a sign between them: "6 x 5" or "1, 5"
+    bool ParsePair(const string& s, char separator, int& first, int& second) {
+        std::istringstream in(s);
+        int a, b;
+        char sign, rest;
+        if (!(in >> a >> sign >> b) || sign != separator || (in >> rest))
+            return false;
+        first = a;
+        second = b;
+        return true;
     }
 
     // Words map to the index of the matching designer dropdown entry
@@ -148,6 +172,7 @@ namespace {
 
         // Cards only
         bool hasType = false;
+        bool hasCode = false;
         bool skip = false;             // unknown card type: drop the card at #End Card
         int imageLine = 0;
     };
@@ -384,6 +409,73 @@ namespace {
                     " item(s); an ordering exercise needs at least 2");
             }
 
+            if (card.type == CardType::Circuit) {
+                if (card.circuitInputs.empty()) {
+                    Warn(f.line, name + " has no input; one was added");
+                    card.circuitInputs.push_back("");
+                }
+                if (card.circuitOutputs.empty()) {
+                    Warn(f.line, name + " has no output; one was added");
+                    card.circuitOutputs.push_back({ "", string(CircuitRows(card), '0') });
+                }
+                for (TCircuitOutput& output : card.circuitOutputs) {
+                    if ((int)output.values.size() != CircuitRows(card) || output.values.find_first_not_of("01") != string::npos) {
+                        Warn(f.line, name + ": output " + Quote(output.name) + " needs " + std::to_string(CircuitRows(card)) +
+                            " values of 0 or 1; the others were set to 0");
+                        output.values.resize(CircuitRows(card), '0');
+                        for (char& value : output.values)
+                            value = value == '1' ? '1' : '0';
+                    }
+                }
+            }
+
+            if (card.type == CardType::Predict) {
+                card.traceCode.swap(card.code);        // both types write "code" lines
+                const int lineCount = (int)CodeLines(card.traceCode).size();
+                vector<TBreakpoint> kept;
+                for (const TBreakpoint& point : card.breakpoints) {
+                    const bool taken = std::any_of(kept.begin(), kept.end(), [&](const TBreakpoint& other) { return other.line == point.line; });
+                    if (point.line < 0 || point.line >= lineCount || taken || (int)kept.size() >= MaxBreakpoints)
+                        Warn(f.line, name + ": the stop at line " + std::to_string(point.line + 1) + " is outside the code, double or one too many; it was removed");
+                    else
+                        kept.push_back(point);
+                }
+                std::stable_sort(kept.begin(), kept.end(), [](const TBreakpoint& a, const TBreakpoint& b) { return a.line < b.line; });
+                card.breakpoints = kept;
+                vector<int> order;
+                if (!card.runOrder.empty() && !ReadRunOrder(card.runOrder, lineCount, order))
+                    Warn(f.line, name + ": run_order does not fit the code; the lines run from top to bottom");
+            }
+
+            for (TBombQuestion& question : card.bombQuestions) {
+                const int count = (int)SplitOptions(question.options).size();
+                if (question.correct < 0 || (question.correct > 0 && question.correct >= count)) {
+                    Warn(f.line, name + ": the answer of question " + Quote(question.text) + " is not one of its options; the first one was used");
+                    question.correct = 0;
+                }
+            }
+
+            if (card.type == CardType::Grid) {
+                if (card.gridLines.empty())
+                    card.gridLines = DefaultGridLines();
+                for (size_t i = 0; i < card.gridLines.size(); i++)
+                    if (card.gridLines[i] == GridLine::Inside && (i == 0 || card.gridLines[i - 1] == GridLine::Blank))
+                        card.gridLines[i] = GridLine::Blank;       // there is no loop above it
+                const int removed = FitToGrid(card);
+                if (removed > 0)
+                    Warn(f.line, name + " had " + std::to_string(removed) + " gem(s) outside the grid, on the start, twice or above the limit of " +
+                        std::to_string(MaxGems) + "; they were removed");
+            }
+
+            if (card.type == CardType::FillBlank) {
+                const size_t count = (size_t)CountBlanks(card.code);
+                if (card.blanks.size() != count) {
+                    Warn(f.line, name + " has " + std::to_string(count) + " blank(s) in its code but " +
+                        std::to_string(card.blanks.size()) + " 'blank' line(s)");
+                    card.blanks.resize(count);
+                }
+            }
+
             if (!card.imagePath.empty()) {
                 m_ImageUses.push_back({
                     f.imageLine,
@@ -411,9 +503,12 @@ namespace {
 
             TAsset asset;
             asset.path = token.text;
-            asset.resolvedPath = Resolve(token.text);
+            if (!token.value.empty())
+                asset.data = std::make_shared<const string>(token.value);
+            else
+                asset.resolvedPath = Resolve(token.text);
 
-            if (!m_BaseDir.empty()) {
+            if (!asset.data && !m_BaseDir.empty()) {
                 std::error_code ec;
                 if (!std::filesystem::exists(std::filesystem::u8path(asset.resolvedPath), ec))
                     Warn(token.line, "asset file not found: " + asset.resolvedPath);
@@ -593,7 +688,131 @@ namespace {
                 item.text = value;
                 card.items.push_back(item);
             }
-            // "preset" (animation) and unknown keys are skipped.
+            else if (key == "code") {
+                // One line of code. The | keeps the spaces in front of it.
+                if (f.hasCode)
+                    card.code += '\n';
+                card.code += value.empty() || value[0] != '|' ? value : value.substr(1);
+                f.hasCode = true;
+            }
+            else if (key == "blank" || key == "extra") {
+                TOrderItem option;
+                option.text = value;
+                (key == "blank" ? card.blanks : card.extras).push_back(option);
+            }
+            else if (key == "grid") {
+                int columns, rows;
+                if (ParsePair(value, 'x', columns, rows) && columns >= MinGridColumns && columns <= MaxGridColumns &&
+                    rows >= MinGridRows && rows <= MaxGridRows) {
+                    card.gridColumns = columns;
+                    card.gridRows = rows;
+                }
+                else
+                    InvalidValue(token, "columns x rows, from 2 x 1 to 8 x 6", "6 x 5");
+            }
+            else if (key == "facing") {
+                const auto word = std::find(GridFacingWords, GridFacingWords + 4, value);
+                if (word != GridFacingWords + 4)
+                    card.facing = (int)(word - GridFacingWords);
+                else
+                    InvalidValue(token, "right, down, left or up", "right");
+            }
+            else if (key == "line") {
+                if (value != "blank" && value != "while" && value != "inside")
+                    Warn(token.line, "line must be blank, while or inside, not '" + value + "'; it was skipped");
+                else if (value != "while" && BlankCount(card) >= MaxGridBlanks)
+                    Warn(token.line, "a program can have " + std::to_string(MaxGridBlanks) + " empty lines; this one was skipped");
+                else
+                    card.gridLines.push_back(value == "blank" ? GridLine::Blank : value == "while" ? GridLine::While : GridLine::Inside);
+            }
+            else if (key == "character") {
+                const auto word = std::find(GridCharacterWords, GridCharacterWords + GridCharacterCount, value);
+                if (word != GridCharacterWords + GridCharacterCount)
+                    card.character = (int)(word - GridCharacterWords);
+                else
+                    InvalidValue(token, "fox, robot or frog", "fox");
+            }
+            else if (key == "start" || key == "gem") {
+                // Written from 1, as people count
+                TGridCell cell;
+                if (!ParsePair(value, ',', cell.x, cell.y)) {
+                    Warn(token.line, key + " must look like 'column, row', e.g. '1, 5'; this line was skipped");
+                }
+                else {
+                    cell.x--;
+                    cell.y--;
+                    if (key == "start") card.start = cell;
+                    else                card.gems.push_back(cell);
+                }
+            }
+            else if (key == "seconds") {
+                int seconds;
+                if (ParseInt(value, seconds) && seconds >= MinBombSeconds && seconds <= MaxBombSeconds)
+                    card.bombSeconds = seconds;
+                else
+                    InvalidValue(token, "a whole number from 5 to 600", "30");
+            }
+            else if (key == "ask") {
+                TBombQuestion question;
+                question.text = value;
+                card.bombQuestions.push_back(question);
+            }
+            else if (key == "options" || key == "answer") {
+                // They belong to the question above them.
+                int answer;
+                if (card.bombQuestions.empty())
+                    Warn(token.line, key + " must come after an 'ask' line; this line was skipped");
+                else if (key == "options")
+                    card.bombQuestions.back().options = value;
+                else if (ParseInt(value, answer))
+                    card.bombQuestions.back().correct = answer - 1;      // written from 1
+                else
+                    InvalidValue(token, "the number of the right option", "1");
+            }
+            else if (key == "run_order")        card.runOrder = value;
+            else if (key == "stop") {
+                ReadStop(token, card);
+            }
+            else if (key == "expect") {
+                if (card.breakpoints.empty())
+                    Warn(token.line, "expect must come after a 'stop' line; this line was skipped");
+                else
+                    card.breakpoints.back().answers.push_back(value);
+            }
+            else if (key == "input") {
+                if ((int)card.circuitInputs.size() < MaxCircuitInputs)
+                    card.circuitInputs.push_back(value);
+                else
+                    Warn(token.line, "a circuit can have " + std::to_string(MaxCircuitInputs) + " inputs; this one was skipped");
+            }
+            else if (key == "output") {
+                // output = 0001 | Q
+                const size_t bar = value.find('|');
+                if ((int)card.circuitOutputs.size() < MaxCircuitOutputs)
+                    card.circuitOutputs.push_back({ bar == string::npos ? "" : Trim(value.substr(bar + 1)), Trim(value.substr(0, bar)) });
+                else
+                    Warn(token.line, "a circuit can have " + std::to_string(MaxCircuitOutputs) + " outputs; this one was skipped");
+            }
+            // Unknown keys are skipped.
+        }
+
+        // stop = 3 | value | sum      or      stop = 5 | output
+        void ReadStop(const Token& token, TCard& card) {
+            const size_t first = token.value.find('|');
+            const size_t second = first == string::npos ? first : token.value.find('|', first + 1);
+            TBreakpoint point;
+            int line;
+            const string ask = first == string::npos ? "" : Trim(token.value.substr(first + 1, second == string::npos ? second : second - first - 1));
+            if (!ParseInt(Trim(token.value.substr(0, first)), line) || (ask != "output" && ask != "value")) {
+                // Kept outside the code, so that its 'expect' lines go with it
+                Warn(token.line, "stop must look like '3 | value | sum' or '5 | output'");
+                line = 0;
+            }
+            point.line = line - 1;
+            point.output = ask == "output";
+            if (second != string::npos)
+                point.variable = Trim(token.value.substr(second + 1));
+            card.breakpoints.push_back(point);
         }
 
         // option = correct | answer text
@@ -661,14 +880,15 @@ namespace {
                     for (TCard& card : deck.cards) {
                         for (TAnswerOption& option : card.options) option.id = optionId++;
                         for (TOrderItem& item : card.items)        item.id = optionId++;
+                        for (TOrderItem& item : card.blanks)       item.id = optionId++;
+                        for (TOrderItem& item : card.extras)       item.id = optionId++;
+                        for (TBombQuestion& question : card.bombQuestions) question.id = optionId++;
+                        for (TBreakpoint& point : card.breakpoints) point.id = optionId++;
                     }
                 }
             }
 
             m_Course.nextId = next;
-            for (TModule& module : m_Course.modules)
-                for (TDeck& deck : module.decks)
-                    deck.nextId = next;
         }
 
         // ---- Helpers ----------------------------------------------------

@@ -13,14 +13,14 @@ void MainSection() {
 	const CardData c1 = CardData(
 		"FOR TEACHERS",
 		"Design Mode",
-		"Turn your knowledge into lessons that come alive. Build, preview, and share your own interactive decks.",
-		"Create interactive lessons >"
+		"Turn your knowledge into courses that come alive. Build, preview, and share your own.",
+		"Create interactive courses >"
 	);
 
 	const CardData c2 = CardData(
 		"FOR LEARNERS", 
 		"Study Mode",
-		"Learn by doing, not just reading. Explore lessons, try new ideas, and celebrate every breakthrough.",
+		"Learn by doing, not just reading. Explore courses, try new ideas, and celebrate every breakthrough.",
 		"Start exploring >"
 	);
 

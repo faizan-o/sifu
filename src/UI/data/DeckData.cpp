@@ -27,7 +27,7 @@ std::vector<DeckData> MyDecks()
     {
         const TCourse& course = stored.course;
 
-        // Picture chosen from the id, so a deck always keeps the same one.
+        // Picture chosen from the id, so a course always keeps the same one.
         int look = 0;
         for (char c : course.id)
             look += static_cast<unsigned char>(c);
@@ -38,6 +38,7 @@ std::vector<DeckData> MyDecks()
         deck.title = course.title;
         deck.description = course.description;
         deck.edited = ShortDate(course.modified);
+        deck.decks = DeckCount(course);
         deck.cards = CardCount(course);
         deck.minutes = EstimateMinutes(course);
         deck.plot = static_cast<PlotKind>(look % 3);

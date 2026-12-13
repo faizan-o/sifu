@@ -31,7 +31,7 @@ void MyDecksHeader()
     ImGui::SetCursorPos(ImVec2(x, y));
     if (Button(Constants::CreateDeckLabel.c_str(), ButtonStyle::Primary, createSize, 0.68f))
     {
-        NewDeckAction();
+        NewCourseAction();
     }
 
     x -= gap + importSize.x;

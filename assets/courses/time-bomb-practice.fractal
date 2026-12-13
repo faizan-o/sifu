@@ -1,0 +1,116 @@
+Fractal 1
+// Try the time bomb card: easy, normal, one try only, and one to watch explode.
+
+#Begin Course "Time Bomb Practice"
+num_modules = 1
+course_id = 3e9a50c7d1f82b64
+category = Computer Science
+level = Beginner
+author = Fractal
+description = Quick C++ questions against the clock.
+created = 2026-12-13T00:00:00Z
+modified = 2026-12-13T16:00:00Z
+next_id = 8
+
+    #Begin Module "Against the clock"
+    num_decks = 1
+    module_id = m1
+
+        #Begin Deck "Stop the bomb"
+        num_cards = 5
+        deck_id = d2
+        description = Short rounds of questions, each with its own countdown.
+
+            #Begin Card "How it works"
+            card_id = c3
+            type = explanation
+            heading = How the time bomb works
+            body = Every question you answer brings you closer to stopping the bomb.\nPress "Light the fuse" to start the clock. Pick one answer for each question; you cannot change it afterwards. If the time runs out, the bomb goes off and the questions stop.\nKey idea: All answers have to be right, and in time.
+            #End Card
+
+            #Begin Card "Warm up: 3 questions, 1 minute"
+            card_id = c4
+            type = time_bomb
+            heading = Warm up
+            seconds = 60
+            ask = Which type stores whole numbers?
+            options = int, string, bool
+            answer = 1
+            ask = Which sign ends a statement in C++?
+            options = a colon, a semicolon, a full stop
+            answer = 2
+            ask = What does cout do?
+            options = reads input, prints output, ends the program
+            answer = 2
+            shuffle = true
+            allow_retry = true
+            #End Card
+
+            #Begin Card "Operators: 5 questions, 45 seconds"
+            card_id = c5
+            type = time_bomb
+            heading = Stop the bomb: operators
+            seconds = 45
+            ask = What is 7 / 2 with two ints?
+            options = 3, 3.5, 4
+            answer = 1
+            ask = What is 7 % 2?
+            options = 0, 1, 3
+            answer = 2
+            ask = Which operator compares two values?
+            options = =, ==, :=
+            answer = 2
+            ask = Which operator means "and"?
+            options = ||, !, &&
+            answer = 3
+            ask = What is x after int x = 5; x += 2; ?
+            options = 2, 5, 7, 52
+            answer = 3
+            shuffle = true
+            allow_retry = true
+            #End Card
+
+            #Begin Card "Loops: 5 questions, 20 seconds, one try"
+            card_id = c6
+            type = time_bomb
+            heading = One try: loops
+            seconds = 20
+            ask = How often does for (int i = 0; i < 3; i++) run its body?
+            options = 2 times, 3 times, 4 times
+            answer = 2
+            ask = Which loop always runs at least once?
+            options = for, while, do-while
+            answer = 3
+            ask = What does break do?
+            options = leaves the loop, skips one round, restarts the loop
+            answer = 1
+            ask = What does continue do?
+            options = leaves the loop, goes to the next round, ends the program
+            answer = 2
+            ask = What is the index of the first element of an array?
+            options = 0, 1, -1
+            answer = 1
+            shuffle = true
+            allow_retry = false
+            #End Card
+
+            #Begin Card "Let it explode: 10 seconds"
+            card_id = c7
+            type = time_bomb
+            heading = Wait and see the explosion
+            seconds = 10
+            ask = Do not answer this one. What happens when the time is up?
+            options = the bomb goes off, nothing
+            answer = 1
+            ask = You were too fast! Try again and wait.
+            options = okay, no
+            answer = 1
+            shuffle = true
+            allow_retry = true
+            #End Card
+
+        #End Deck
+
+    #End Module
+
+#End Course

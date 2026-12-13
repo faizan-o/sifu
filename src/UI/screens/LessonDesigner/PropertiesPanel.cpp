@@ -22,8 +22,16 @@ namespace {
             return "Use a misconception as a distractor to deepen understanding.";
         case CardType::Ordering:
             return "Start with a clear sequence. Students will see the items shuffled.";
-        case CardType::Animation:
-            return "Keep animations short and focused on one idea.";
+        case CardType::Circuit:
+            return "Name the inputs after something real, like door and alarm. It makes the table easier to understand.";
+        case CardType::Predict:
+            return "Stop where students often guess wrong: inside a loop, or after a variable changes twice.";
+        case CardType::TimeBomb:
+            return "Ask things students have already practised. About 6 seconds per question feels exciting, not unfair.";
+        case CardType::Grid:
+            return "Start with a short way and two or three empty lines. Add a loop once students know the commands.";
+        case CardType::FillBlank:
+            return "Leave blank only what this card is about. One to three blanks are enough.";
         case CardType::Explanation:
         default:
             return "One idea per card. Short sentences are easier to remember.";
@@ -96,7 +104,7 @@ void PropertiesPanel(TCard& card) {
     Gap(6.0f);
 
     FieldLabel("Card title");
-    TextField("##card_title", card.title, width, "Name shown in the lesson structure");
+    TextField("##card_title", card.title, width, "Name shown in the sidebar");
 
     Divider();
 

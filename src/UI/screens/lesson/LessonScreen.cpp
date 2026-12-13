@@ -14,7 +14,6 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
-#include <filesystem>
 #include <vector>
 
 using std::string;
@@ -100,7 +99,7 @@ namespace {
 
     void AskToStartOver() {
         ShowConfirm("Start from the beginning?",
-            "Your answers and finished cards in this lesson are cleared. Your last final score is kept.",
+            "Your answers and finished cards in this deck are cleared. Your last final score is kept.",
             "Start over", []() {
                 Lesson lesson;
                 if (!FindLesson(g_CourseId, g_DeckId, lesson))
@@ -123,7 +122,7 @@ namespace {
         Box(0, 0, 1100, 64, White, 0);
         Label(Constants::LogoText, 31, 32, 17.5f, Ink, Font::Bold);
         LabelCentered(lesson.deck->name, 550, 26.5f, 14.5f, Ink, Font::Medium, 560);
-        LabelCentered(Upper(lesson.course->title) + (g_Preview ? "  /  PREVIEW" : "  /  INTERACTIVE LESSON"), 550, 46, 7.2f, Gray, nullptr, 560);
+        LabelCentered(Upper(DeckPlace(lesson)) + (g_Preview ? "  /  PREVIEW" : ""), 550, 46, 7.2f, Gray, nullptr, 560);
         return Button(g_Preview ? "Exit preview" : "Save & exit", 954, 18.5f, 111, 30, ButtonKind::Neutral);
     }
 
@@ -138,18 +137,24 @@ namespace {
     }
 
     void Intro(const Lesson& lesson) {
+        // The course path does not open locked decks. This covers every other way in.
+        if (!IsDeckUnlocked(lesson)) {
+            OpenCoursePathAction(lesson.course->id);
+            return;
+        }
+
         const TDeck& deck = *lesson.deck;
         const int percent = LessonPercent(lesson);
         const bool completed = IsLessonCompleted(lesson);
         const bool started = IsLessonStarted(lesson);
 
-        // Explore decks / Physics / Forces in Motion
-        const string first = "Explore decks";
+        // Physics 101 / Mechanics / Forces in Motion. The course is a link to its path.
+        const string first = UI::FitLabel(lesson.course->title, Font::Regular, 10.9f, 300.0f * CurrentPage().sx);
         const float firstW = LabelWidth(first, 9.0f);
         Label(first, 99.0f, 103, 9.0f, Gray);
-        Label("  /  " + LessonSubject(lesson) + "  /  " + deck.name, 99.0f + firstW, 103, 9.0f, Gray, nullptr, 700);
+        Label(DeckPlace(lesson).substr(lesson.course->title.size()) + "  /  " + deck.name, 99.0f + firstW, 103, 9.0f, Gray, nullptr, 590);
         ImGui::SetCursorScreenPos(At(99.0f, 95));
-        const bool explore = ImGui::InvisibleButton("##explore", ImVec2(firstW * CurrentPage().sx, 16.0f * CurrentPage().sy));
+        const bool coursePath = ImGui::InvisibleButton("##course", ImVec2(firstW * CurrentPage().sx, 16.0f * CurrentPage().sy));
         UI::HandCursorIfHovered();
 
         Box(99.0f, 139, 900, 508, White, 12, true);
@@ -184,7 +189,7 @@ namespace {
         MotionPlot(629, 170, 342, 248, 0.5f, true);
 
         Box(595.5f, 477, 377, 77, Mint, 8);
-        Label(completed ? "You finished this lesson. Well done!"
+        Label(completed ? "You finished this deck. Well done!"
             : percent > 0 ? "Welcome back! You\xE2\x80\x99re " + std::to_string(percent) + "% of the way there."
             : started ? "Welcome back! Pick up where you left off." : "Ready when you are.", 613, 500, 10.0f, Ink, Font::Bold);
         ProgressBar(613, 525, 342, (float)percent);
@@ -193,13 +198,13 @@ namespace {
         bool open = false, restart = false;
         const bool hasCards = !deck.cards.empty();
         if (completed || started) {
-            open = Button(completed ? "Review lesson" : "Resume lesson", x, 590, 191, 33, ButtonKind::Primary, true, hasCards);
+            open = Button(completed ? "Review deck" : "Resume deck", x, 590, 191, 33, ButtonKind::Primary, true, hasCards);
             restart = Button("Start from the beginning", 333, 590, 195, 33, ButtonKind::Neutral, false, hasCards);
         }
         else {
-            open = Button("Start lesson", x, 590, 191, 33, ButtonKind::Primary, true, hasCards);
+            open = Button("Start deck", x, 590, 191, 33, ButtonKind::Primary, true, hasCards);
             if (!hasCards)
-                Label("This lesson has no cards yet.", 333, 606, 11.0f, Gray);
+                Label("This deck has no cards yet.", 333, 606, 11.0f, Gray);
         }
 
         LabelCentered("Learn at your own pace. Your progress is saved automatically.", 550, 693, 9.5f, Gray);
@@ -208,8 +213,8 @@ namespace {
             StartCards(lesson, completed ? 0 : ResumeCard(lesson));
         else if (restart)
             AskToStartOver();
-        else if (explore)
-            SearchLessonsAction("");
+        else if (coursePath)
+            OpenCoursePathAction(lesson.course->id);
     }
 
     string Duration(double seconds) {
@@ -246,11 +251,14 @@ namespace {
         ImGui::GetWindowDrawList()->AddCircleFilled(At(550, 184.5f), UI::S(56.0f), ImGui::ColorConvertFloat4ToU32(Cream));
         Star(550, 184.5f, 24.0f);
 
-        const string tag = "LESSON COMPLETE";
+        const string tag = "DECK COMPLETE";
         const float tagW = LabelWidth(tag, 7.5f, Font::Bold) + 16.0f;
         Tag(tag, 550 - tagW * 0.5f, 257, tagW);
         LabelCentered("You\xE2\x80\x99ve got momentum, " + FirstName() + "!", 550, 319, 30.0f, Ink, Font::Bold, 680);
-        LabelCentered("Another big idea, understood. Keep that curiosity moving.", 550, 357, 12.0f, Gray);
+        Lesson next;
+        const bool more = NextDeck(*lesson.course, next);
+        LabelCentered(more ? "Up next: " + next.deck->name : "You finished every deck of " + lesson.course->title + ".",
+            550, 357, 12.0f, Gray, nullptr, 680);
 
         const int wrong = (int)p->wrong.size();
         const string values[4] = { PercentText(p->score), std::to_string(p->correct.size()), std::to_string(wrong), Duration(p->seconds) };
@@ -266,8 +274,8 @@ namespace {
         LabelRight(std::to_string(cards) + " of " + Count(cards, "card", "cards") + Dot + "100% completed", 889.0f, 522, 9.0f, Teal);
         ProgressBar(210.5f, 544, 679, 100.0f);
 
-        const bool review = Button("Review lesson", 353, 585, 166, 34, ButtonKind::Neutral);
-        const bool dashboard = Button("Return to dashboard", 533, 585, 214, 34, ButtonKind::Primary, true);
+        const bool review = Button("Review deck", 353, 585, 166, 34, ButtonKind::Neutral);
+        const bool onwards = Button(more ? "Continue course" : "Back to course", 533, 585, 214, 34, ButtonKind::Primary, true);
 
         const string saved = "Your progress has been saved.";
         const float savedW = LabelWidth(saved, 9.0f);
@@ -276,8 +284,8 @@ namespace {
 
         if (review)
             StartCards(lesson, 0);
-        else if (dashboard)
-            GoToRoute(Screen::SCR_STUDY_MODE);
+        else if (onwards)
+            OpenCoursePathAction(lesson.course->id);
     }
 }
 
@@ -290,7 +298,7 @@ void ShowLessonCards(const string& courseId, const string& deckId) {
         StartCards(lesson, IsLessonCompleted(lesson) ? 0 : ResumeCard(lesson));
 }
 
-void ShowLessonPreview(const TDeck& deck, const string& deckPath, int index) {
+void ShowLessonPreview(const TDeck& deck, const vector<TAsset>& images, int index) {
     if (deck.cards.empty())
         return;
     Open("", "", View::Cards);
@@ -302,15 +310,7 @@ void ShowLessonPreview(const TDeck& deck, const string& deckPath, int index) {
     g_PreviewCourse.modules.emplace_back();
     g_PreviewCourse.modules[0].decks.push_back(deck);
 
-    // Images are next to the deck's file, or where the designer's path says.
-    for (const TCard& card : deck.cards) {
-        if (card.imagePath.empty() || deckPath.empty())
-            continue;
-        const auto path = std::filesystem::u8path(deckPath).parent_path() / std::filesystem::u8path(card.imagePath);
-        std::error_code ec;
-        if (std::filesystem::exists(path, ec))
-            g_PreviewCourse.assets.push_back({ card.imagePath, path.u8string() });
-    }
+    g_PreviewCourse.assets = images;
 
     Lesson lesson;
     CurrentLesson(lesson);

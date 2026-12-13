@@ -72,17 +72,22 @@ namespace Student {
 
     bool Button(const char* label, float x, float y, float w, float h, UI::ButtonKind kind,
                 bool arrow = false, bool enabled = true);
+    // Call while something is dragged: scrolls the window when the mouse is at its top or bottom.
+    void ScrollWhileDragging();
     // Text button that ends at `right`.
     bool Link(const char* label, float right, float y, bool arrow);
 
-    // Page title, the line under it, and optionally "Import deck". True when that was pressed.
+    // Page title, the line under it, and optionally "Import course". True when that was pressed.
     bool PageHeader(const char* title, const std::string& text, bool importButton);
 
     // ---- Lessons ---------------------------------------------------------------
 
-    // The tile of one lesson (287 x 238). True when its button was pressed.
-    bool LessonCard(const Lesson& lesson, float x, float y);
+    // The tile of one course (287 x 238). True when its button was pressed.
+    bool CourseCard(const TCourse& course, float x, float y);
 
+    // "Programming Fundamentals  /  Basics": the course and module a deck is in.
+    // Only the course when both have the same title.
+    std::string DeckPlace(const Lesson& lesson);
     std::string LessonSubject(const Lesson& lesson);
     PlotKind LessonPlot(const Lesson& lesson);
 

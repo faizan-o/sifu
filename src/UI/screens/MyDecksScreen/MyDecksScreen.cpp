@@ -28,7 +28,7 @@ MyDecksScreen::MyDecksScreen(GLFWwindow* window)
     const float contentH = static_cast<float>(winH);
     const float topBarH = Constants::TopBarHeight * k;
 
-    BeginPanel("Fractal - My decks", ImVec2(sidebarW, 0), ImVec2(contentW, contentH),
+    BeginPanel("Fractal - My courses", ImVec2(sidebarW, 0), ImVec2(contentW, contentH),
                Colors::WindowBackground, false);
 
     TopBar();
@@ -39,7 +39,7 @@ MyDecksScreen::MyDecksScreen(GLFWwindow* window)
 
     MyDecksHeader();
 
-    // Kept while the app runs; moves back if decks were deleted from the last page.
+    // Kept while the app runs; moves back if courses were deleted from the last page.
     static int page = 1;
     page = std::clamp(page, 1, MyDecksPageCount());
 
@@ -49,8 +49,8 @@ MyDecksScreen::MyDecksScreen(GLFWwindow* window)
     }
     else
     {
-        MyDecksGrid(page);          // the deck cards
-        MyDecksFooter(page);        // "6 of 24 decks" + page switcher
+        MyDecksGrid(page);          // one card per course
+        MyDecksFooter(page);        // "6 of 24 courses" + page switcher
     }
 
     ImGui::EndChild();

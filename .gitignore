@@ -20,10 +20,7 @@
 packages/
 *.nupkg
 
-./build
-./out
-./out/*
-./out/*/**
+# No "./" in front: git never matches a pattern that starts with it.
+/build/
+/out/
 
-# Decks made or imported while running the app
-/build/**/decks/

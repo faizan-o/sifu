@@ -1,0 +1,85 @@
+Fractal 1
+// Try the circuit card, from one gate to three inputs with one try.
+
+#Begin Course "Circuit Practice"
+num_modules = 1
+course_id = c85b3e07fa914d26
+category = Computer Science
+level = Beginner
+author = Fractal
+description = Build small circuits from AND, OR and NOT gates.
+created = 2026-12-13T00:00:00Z
+modified = 2026-12-13T18:00:00Z
+next_id = 8
+
+    #Begin Module "Logic gates"
+    num_decks = 1
+    module_id = m1
+
+        #Begin Deck "Build the circuit"
+        num_cards = 5
+        deck_id = d2
+        description = Match the truth table with as few gates as you can.
+
+            #Begin Card "First gate"
+            card_id = c3
+            type = circuit
+            heading = Both at once
+            instructions = The lamp is on only when both switches are on. One gate is enough.
+            input = A
+            input = B
+            output = 0001 | Lamp
+            allow_retry = true
+            #End Card
+
+            #Begin Card "An alarm with an off switch"
+            card_id = c4
+            type = circuit
+            heading = An alarm with an off switch
+            instructions = The alarm rings when the door is open and the off switch is not pressed.
+            input = Door
+            input = Off
+            output = 0010 | Alarm
+            allow_retry = true
+            #End Card
+
+            #Begin Card "One or the other"
+            card_id = c5
+            type = circuit
+            heading = One or the other, not both
+            instructions = This is called XOR. Build it with AND, OR and NOT.
+            input = A
+            input = B
+            output = 0110 | Q
+            allow_retry = true
+            #End Card
+
+            #Begin Card "Half adder"
+            card_id = c6
+            type = circuit
+            heading = Add two bits
+            instructions = Two outputs this time. A + B gives a sum and a carry.
+            input = A
+            input = B
+            output = 0110 | Sum
+            output = 0001 | Carry
+            allow_retry = true
+            #End Card
+
+            #Begin Card "Majority, one try"
+            card_id = c7
+            type = circuit
+            heading = Two of three votes win
+            instructions = You only get one try. Switch the inputs and test every row first.
+            input = A
+            input = B
+            input = C
+            output = 00010111 | Win
+            allow_retry = false
+            #End Card
+
+        #End Deck
+
+    #End Module
+
+#End Course

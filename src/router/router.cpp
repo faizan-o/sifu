@@ -4,6 +4,7 @@
 #include "../ui/screens/OnBoardingScreen/OnBoardingScreen.h"
 #include "../ui/screens/MyDecksScreen/MyDecksScreen.h"
 #include "../ui/screens/LessonDesigner/LessonDesigner.h"
+#include "../ui/screens/course_path/CoursePathScreen.h"
 #include "../ui/screens/explore_decks/ExploreDecksScreen.h"
 #include "../ui/screens/study_mode/StudyModeScreen.h"
 #include "../ui/screens/lesson/LessonScreen.h"
@@ -45,6 +46,9 @@ void Router::RenderScreen(){
         break;
     case Screen::SCR_DECK_LIBRARY:
         MyDecksScreen{ this->_window };
+        break;
+    case Screen::SCR_COURSE_PATH:
+        CoursePathScreen(this->_window);
         break;
     case Screen::SCR_EXPLORE_DECKS:
         ExploreDecksScreen(this->_window);

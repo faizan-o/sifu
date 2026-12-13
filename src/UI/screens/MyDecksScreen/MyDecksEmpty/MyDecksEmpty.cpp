@@ -26,7 +26,7 @@ void MyDecksEmpty()
 
     switch (EmptyState(data, ImVec2(start.x + padX, start.y), size))
     {
-    case EmptyStateAction::Primary:   NewDeckAction(); break;
+    case EmptyStateAction::Primary:   NewCourseAction(); break;
     case EmptyStateAction::Secondary: ImportDeckAction(); break;
     case EmptyStateAction::None:      break;
     }

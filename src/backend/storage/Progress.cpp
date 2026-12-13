@@ -116,14 +116,16 @@ namespace {
             std::cerr << "[decks] " << ProgressFileName << ", line " << errors.front().line << ": " << errors.front().text << "\n";
         }
 
+        // Older files call a deck "Lesson".
+        const auto isDeck = [](const Token& token) { return token.kind == "Deck" || token.kind == "Lesson"; };
         bool inLesson = false;
         for (const Token& token : tokens) {
-            if (token.type == TokenType::Begin && token.kind == "Lesson") {
+            if (token.type == TokenType::Begin && isDeck(token)) {
                 g_Data.lessons.emplace_back();
                 g_Data.lessons.back().title = token.text;
                 inLesson = true;
             }
-            else if (token.type == TokenType::End && token.kind == "Lesson") {
+            else if (token.type == TokenType::End && isDeck(token)) {
                 inLesson = false;
             }
             else if (token.type == TokenType::Property) {
@@ -170,7 +172,7 @@ namespace {
             out << "day = " << day.first << " | " << (int)day.second << "\n";
 
         for (const LessonProgress& p : data.lessons) {
-            out << "\n    #Begin Lesson \"" << Title(p.title) << "\"\n"
+            out << "\n    #Begin Deck \"" << Title(p.title) << "\"\n"
                 << "    course_id = " << Value(p.courseId) << "\n"
                 << "    deck_id = " << p.deckId << "\n";
             if (p.current >= 0)       out << "    current = c" << p.current << "\n";
@@ -181,7 +183,7 @@ namespace {
                 << "    started = " << p.started << "\n"
                 << "    last_studied = " << p.lastStudied << "\n";
             if (!p.completed.empty()) out << "    completed = " << p.completed << "\n    score = " << p.score << "\n";
-            out << "    #End Lesson\n";
+            out << "    #End Deck\n";
         }
         out << "\n#End Progress\n";
         return out.str();
@@ -270,6 +272,58 @@ bool FindLesson(const string& courseId, const string& deckId, Lesson& out) {
 const LessonProgress* FindProgress(const Lesson& lesson) { return Find(lesson.course->id, lesson.deck->id); }
 const vector<LessonProgress>& AllProgress() { return Load().lessons; }
 
+bool IsDeckPassed(const Lesson& lesson) {
+    const LessonProgress* p = FindProgress(lesson);
+    return p && !p->completed.empty();
+}
+
+bool IsDeckUnlocked(const Lesson& lesson) {
+    if (FindProgress(lesson))
+        return true;
+    for (const TModule& module : lesson.course->modules)
+        for (const TDeck& deck : module.decks) {
+            if (&deck == lesson.deck)
+                return true;
+            if (!deck.cards.empty() && !IsDeckPassed({ lesson.course, &deck }))
+                return false;
+        }
+    return true;
+}
+
+bool NextDeck(const TCourse& course, Lesson& out) {
+    for (const TModule& module : course.modules)
+        for (const TDeck& deck : module.decks)
+            if (!deck.cards.empty() && !IsDeckPassed({ &course, &deck })) {
+                out = { &course, &deck };
+                return true;
+            }
+    return false;
+}
+
+int CoursePercent(const TCourse& course) {
+    int cards = 0, done = 0;
+    for (const TModule& module : course.modules)
+        for (const TDeck& deck : module.decks) {
+            cards += (int)deck.cards.size();
+            if (const LessonProgress* p = Find(course.id, deck.id))
+                done += FinishedCards(*p, deck);
+        }
+    return cards == 0 ? 0 : done * 100 / cards;
+}
+
+bool IsCourseStarted(const TCourse& course) {
+    for (const TModule& module : course.modules)
+        for (const TDeck& deck : module.decks)
+            if (Find(course.id, deck.id))
+                return true;
+    return false;
+}
+
+bool IsCourseFinished(const TCourse& course) {
+    Lesson next;
+    return IsCourseStarted(course) && !NextDeck(course, next);
+}
+
 int LessonPercent(const Lesson& lesson) {
     const LessonProgress* p = FindProgress(lesson);
     if (!p || lesson.deck->cards.empty())
@@ -325,7 +379,7 @@ vector<const LessonProgress*> CompletedLessons() {
 int LessonMinutes(const TDeck& deck) {
     int minutes = 0;
     for (const TCard& card : deck.cards)
-        minutes += card.type == CardType::Ordering ? 3 : 2;
+        minutes += card.type == CardType::Ordering || card.type == CardType::FillBlank || card.type == CardType::Grid || card.type == CardType::Predict || card.type == CardType::Circuit ? 3 : card.type == CardType::TimeBomb ? (card.bombSeconds + 59) / 60 : 2;
     return minutes;
 }
 

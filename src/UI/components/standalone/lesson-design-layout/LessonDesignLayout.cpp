@@ -61,7 +61,7 @@ void LessonDesignLayout(GLFWwindow* window, void (*mainContent)(), void (*proper
 
     const float headerH = S(62.0f);
     const float bodyH = screen.y - headerH;
-    const float sidebarW = std::max(screen.x * 0.18f, 210.0f);
+    const float sidebarW = std::max(screen.x * 0.22f, 240.0f);
     const float propertiesW = properties ? std::max(screen.x * 0.20f, 230.0f) : 0.0f;
     const float mainW = screen.x - sidebarW - propertiesW;
 

@@ -24,19 +24,18 @@ void PrepareDeckStorage();
 // Newest edit first. Files that cannot be read are left out (and logged).
 const std::vector<StoredCourse>& CreatedDecks();
 
-// Writes a new empty deck called `name` and fills `path` with its file.
-bool CreateDeck(const std::string& name, std::string& path, std::string& error);
+// Writes a new course with one empty module and fills `path` with its file.
+bool CreateCourse(const std::string& title, std::string& path, std::string& error);
 
-// Copy of the deck in `path`, ready for the designer.
-bool LoadDeck(const std::string& path, TDeck& deck, std::string& error);
+bool LoadCourse(const std::string& path, TCourse& course, std::string& error);
 
-// Writes the designer's copy back. The file is named after the deck, so `path`
-// changes when the deck was renamed. An empty `path` makes a new file.
-bool SaveDeck(std::string& path, TDeck& deck, std::string& error);
+// Writes the whole course back. The file is named after the course, so `path`
+// changes when the course was renamed. An empty `path` makes a new file.
+bool SaveCourse(std::string& path, TCourse& course, std::string& error);
 
 bool DeleteDeck(const std::string& path, std::string& error);
 
-// Copies the deck's file to `destination`, and its images next to it.
+// Writes the course to `destination`, with its images inside the file.
 bool ExportDeck(const std::string& path, const std::string& destination, std::string& error);
 
 // ---- decks/study -----------------------------------------------------------

@@ -62,25 +62,27 @@ namespace {
             ImGui::ColorConvertFloat4ToU32(Colors::WithAlpha(Colors::White, 0.09f)), 7.0f * k);
     }
 
-    // The course being taken and its number of decks, or your own decks.
+    // The course being taken and its number of decks, or how many courses you made.
     void WorkspaceBox(float x, float y, float w)
     {
         const float k = TextScale();
         std::string title = "My workspace";
-        int decks = static_cast<int>(CreatedDecks().size());
+        int count = static_cast<int>(CreatedDecks().size());
+        std::string kind = "course";
         if (!CoursesInProgress().empty())
         {
             if (const StoredCourse* taken = FindStudyCourse(CoursesInProgress().back()))
             {
                 title = taken->course.title;
-                decks = DeckCount(taken->course);
+                count = DeckCount(taken->course);
+                kind = "deck";
             }
         }
 
         InfoBox(x, y, w, 49.0f * k);
         const float textW = w - 24.0f * k;
         Heading(FitText(title, textW, 0.72f, Font::Bold), ImVec2(x, y + 17.0f * k), 12.0f * k, 0.72f, Colors::White);
-        Paragraph(std::to_string(decks) + (decks == 1 ? " deck" : " decks") + " \xC2\xB7 Personal workspace",
+        Paragraph(std::to_string(count) + " " + kind + (count == 1 ? "" : "s") + " \xC2\xB7 Personal workspace",
             ImVec2(x, y + 33.0f * k), 12.0f * k, 0.0f, Alignment::LEFT, Colors::WithAlpha(Colors::White, 0.6f), 0.5f);
     }
 

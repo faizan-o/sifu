@@ -5,6 +5,7 @@
 #include "../shared/panel/Panel.h"
 #include "../shared/text/Text.h"
 #include "../../screens/shell/TopBar/TopBar.h"
+#include "../../../backend/storage/DeckStorage.h"
 
 #include <GLFW/glfw3.h>
 #include <algorithm>
@@ -153,6 +154,16 @@ namespace Student {
         return UI::FlatButton(label, ImVec2(w * g_Page.sx, h * g_Page.sy), kind, arrow, enabled, 12.5f);
     }
 
+    void ScrollWhileDragging() {
+        const float mouseY = ImGui::GetIO().MousePos.y;
+        const float top = ImGui::GetWindowPos().y, edge = UI::S(30.0f);
+        const float step = UI::S(400.0f) * ImGui::GetIO().DeltaTime;
+        if (mouseY < top + edge)
+            ImGui::SetScrollY(std::max(0.0f, ImGui::GetScrollY() - step));
+        else if (mouseY > top + ImGui::GetWindowHeight() - edge)
+            ImGui::SetScrollY(std::min(ImGui::GetScrollMaxY(), ImGui::GetScrollY() + step));
+    }
+
     bool Link(const char* label, float right, float y, bool arrow) {
         const float px = 12.0f;
         const ImVec2 size = UI::MeasureText(label, Font::Medium, px);
@@ -172,44 +183,57 @@ namespace Student {
     bool PageHeader(const char* title, const string& text, bool importButton) {
         Label(title, 31, 102, 23.0f, Ink, Font::Bold);
         Label(text, 31, 130, 11.0f, Gray);
-        return importButton && Button("\xE2\x86\x93 Import deck", 794, 88, 134, 33, UI::ButtonKind::Outline);
+        return importButton && Button("\xE2\x86\x93 Import course", 794, 88, 134, 33, UI::ButtonKind::Outline);
     }
 
     // ---- Lessons ---------------------------------------------------------------
 
-    bool LessonCard(const Lesson& lesson, float x, float y) {
-        const TDeck& deck = *lesson.deck;
+    bool CourseCard(const TCourse& course, float x, float y) {
         const float w = 287.0f;
-        const int percent = LessonPercent(lesson);
-        const bool started = IsLessonStarted(lesson);
-        const bool completed = IsLessonCompleted(lesson);
+        const int percent = CoursePercent(course);
+        const bool finished = IsCourseFinished(course);
+        const bool started = IsCourseStarted(course);
+
+        // Picture chosen from the id, so a course always keeps the same one.
+        int look = 0;
+        for (char c : course.id)
+            look += (unsigned char)c;
 
         Box(x, y, w, 238.0f, White, 8.0f, true);
-        const PlotKind plot = LessonPlot(lesson);
+        const PlotKind plot = (PlotKind)(look % 3);
         PlotThumbnail(ImVec2(x * g_Page.sx, y * g_Page.sy), ImVec2(w * g_Page.sx, 86.0f * g_Page.sy), plot,
             plot == PlotKind::Line ? PlotTint::Yellow : PlotTint::Green, UI::S(8.0f), ImDrawFlags_RoundCornersTop);
 
-        const string subject = LessonSubject(lesson);
+        const string subject = course.category.empty() ? "General" : course.category;
         const float tagW = std::clamp(LabelWidth(subject, 7.5f, Font::Bold) + 16.0f, 69.0f, 130.0f);
         Tag(subject, x + 13.0f, y + 98.0f, tagW);
-        Label(Count((int)deck.cards.size(), "card", "cards") + Dot + std::to_string(LessonMinutes(deck)) + " min",
+        Label(Count((int)course.modules.size(), "module", "modules") + Dot + Count(DeckCount(course), "deck", "decks"),
             x + 13.0f + tagW + 13.0f, y + 108.0f, 8.0f, Gray);
 
-        Label(deck.name, x + 13.0f, y + 138.0f, 14.0f, Ink, Font::Medium, w - 26.0f);
-        const string text = started ? "Pick up right where you left off."
-            : deck.description.empty() ? lesson.course->title : deck.description;
+        Label(course.title, x + 13.0f, y + 138.0f, 14.0f, Ink, Font::Medium, w - 26.0f);
+        Lesson next;
+        const string text = finished ? "You finished every deck."
+            : started && NextDeck(course, next) ? "Up next: " + next.deck->name
+            : course.description;
         Label(text, x + 13.0f, y + 162.0f, 9.0f, Gray, nullptr, w - 26.0f);
         ProgressBar(x + 13.0f, y + 182.0f, w - 26.0f, (float)percent);
 
-        const string button = started ? string("Continue") + Dot + std::to_string(percent) + "%"
-            : completed ? "Review lesson" : "Start studying";
-        ImGui::PushID(lesson.course->id.c_str());
-        ImGui::PushID(deck.id.c_str());
+        const string button = finished ? "Review course"
+            : started ? string("Continue") + Dot + std::to_string(percent) + "%" : "Start course";
+        ImGui::PushID(course.id.c_str());
         const bool clicked = Button(button.c_str(), x + 13.0f, y + 196.0f, w - 26.0f, 33.0f,
-            completed ? UI::ButtonKind::Soft : UI::ButtonKind::Primary);
-        ImGui::PopID();
+            finished ? UI::ButtonKind::Soft : UI::ButtonKind::Primary);
         ImGui::PopID();
         return clicked;
+    }
+
+    string DeckPlace(const Lesson& lesson) {
+        const string& course = lesson.course->title;
+        for (const TModule& module : lesson.course->modules)
+            for (const TDeck& deck : module.decks)
+                if (&deck == lesson.deck && !module.title.empty() && module.title != course)
+                    return course + "  /  " + module.title;
+        return course;
     }
 
     string LessonSubject(const Lesson& lesson) {

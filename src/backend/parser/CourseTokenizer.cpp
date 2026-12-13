@@ -214,13 +214,25 @@ namespace {
                 return;
             }
 
-            if (!AtEnd(line, pos, lineNumber, "the path"))
+            // = and the image itself. Without it, the path is a separate file.
+            string data;
+            SkipSpaces(line, pos);
+            if (pos < line.size() && line[pos] == '=') {
+                data = Trim(line.substr(pos + 1));
+                if (data.empty()) {
+                    Error(lineNumber, "#RegisterAsset \"" + path + "\" has no image data after '='");
+                    return;
+                }
+            }
+            else if (!AtEnd(line, pos, lineNumber, "the path")) {
                 return;
+            }
 
             Token token;
             token.type = TokenType::RegisterAsset;
             token.line = lineNumber;
             token.text = path;
+            token.value = std::move(data);
             m_Tokens.push_back(token);
         }
 

@@ -92,6 +92,19 @@ namespace UI {
             ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
     }
 
+    std::string FitLabel(const std::string& text, ImFont* font, float px, float width) {
+        if (MeasureText(text, font, px).x <= width)
+            return text;
+        std::string cut = text;
+        while (!cut.empty() && MeasureText(cut + "...", font, px).x > width) {
+            // Remove one whole character, which can be several bytes.
+            while (cut.size() > 1 && ((unsigned char)cut.back() & 0xC0) == 0x80)
+                cut.pop_back();
+            cut.pop_back();
+        }
+        return cut + "...";
+    }
+
     void Text(const std::string& text, float px, ImFont* font, const ImVec4& color, bool wrap) {
         PushFontPx(font, px);
         ImGui::PushStyleColor(ImGuiCol_Text, color);
@@ -146,6 +159,18 @@ namespace UI {
                 ImGuiInputTextFlags_CallbackResize, ResizeCallback, &value);
         }
 
+        FocusOutline();
+        PopFieldStyle();
+        return changed;
+    }
+
+    bool CodeField(const char* id, std::string& value, float width, float height) {
+        PushFieldStyle(Colors::White, true, ImVec2(S(12.0f), S(10.0f)));
+        PushFontPx(Font::Code, 13.0f);
+        const bool changed = ImGui::InputTextMultiline(
+            id, value.data(), value.capacity() + 1, ImVec2(width, S(height)),
+            ImGuiInputTextFlags_CallbackResize | ImGuiInputTextFlags_AllowTabInput, ResizeCallback, &value);
+        PopFontPx();
         FocusOutline();
         PopFieldStyle();
         return changed;

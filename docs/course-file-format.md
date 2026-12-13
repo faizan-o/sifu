@@ -1,6 +1,6 @@
 # Fractal Course File Format, version 1
 
-One course is stored in **one plain-text file**: all its modules, decks and cards. Images stay as separate files next to it, and the course lists them with `#RegisterAsset`. To share a course, share the `.fractal` file together with its image folder.
+One course is stored in **one plain-text file**: all its modules, decks and cards. Images are inside the file too, so sharing a course means sharing that one file.
 
 The reader is implemented in `src/backend/parser/` (see section 8).
 
@@ -9,8 +9,8 @@ The reader is implemented in `src/backend/parser/` (see section 8).
 ```
 Course                 "Programming Fundamentals"
  └─ Module             "Variables"
-     └─ Deck           "Introduction"        <- what the Lesson Designer edits
-         └─ Card       "Definition"          <- explanation, MCQ, ordering, animation
+     └─ Deck           "Introduction"
+         └─ Card       "Definition"          <- explanation, MCQ, ordering, fill in the blanks, collect the gems, time bomb, predict the program, build the circuit
 ```
 
 ---
@@ -154,7 +154,7 @@ The counts do two jobs:
 | `description` | text | no | Shown on the course list |
 | `created` | timestamp | no | |
 | `modified` | timestamp | no | Updated on every save |
-| `next_id` | integer | no | The next free number for new ids. If it's missing or too small, the reader works it out from the ids in the file. |
+| `next_id` | integer | no | The next free number for new module, deck and card ids. These ids are only unique inside their course, so two courses can both have an `m1`. If it's missing or too small, the reader works it out from the ids in the file. |
 
 Children: Modules. `#RegisterAsset` lines go here too, conventionally right after the course properties.
 
@@ -192,7 +192,7 @@ Children: Cards, in the order learners see them.
 | Key | Type | Required | Default | Notes |
 |---|---|---|---|---|
 | `card_id` | id | yes | | `c` + number |
-| `type` | enum | yes | | `explanation`, `mcq`, `ordering`, `animation` |
+| `type` | enum | yes | | `explanation`, `mcq`, `ordering`, `fill_blank`, `grid`, `time_bomb`, `predict`, `circuit`. Files from older versions can have `animation`, which is read as `explanation`. |
 | `layout` | enum | no | `centered` | `centered`, `left`, `wide` |
 | `background` | enum | no | `warm-white` | `warm-white`, `white`, `mint` |
 | `show_number` | boolean | no | `true` | |
@@ -240,25 +240,137 @@ The text is always last, so the reader splits only at the first `|`, and answer 
 item = Declare the variable
 ```
 
-**`animation`**
+**`fill_blank`** (drag options into code)
 
-| Key | Type | Notes |
-|---|---|---|
-| `heading` | text | |
-| `body` | text | What the animation shows |
-| `preset` | text | Reserved for when animations are built. Ignored for now. |
-
-### 3.5 `#RegisterAsset "<path>"`
+| Key | Type | Default | Notes |
+|---|---|---|---|
+| `heading` | text | | The exercise title |
+| `instructions` | text | | |
+| `code` | *repeatable* | | One line of code each. The `|` in front keeps the spaces at the start of the line. `__` (two or more underscores) is a blank. |
+| `blank` | *repeatable* | | The right answer of each blank, in the order of the blanks |
+| `extra` | *repeatable* | | Optional. Wrong options, shown mixed with the right answers |
+| `allow_retry` | boolean | `true` | |
 
 ```
-#RegisterAsset "images/memory-box.png"
+code = |for (int i = 0; i __ 5; i++)
+code = |    cout << __;
+blank = <
+blank = i
+extra = >
 ```
+
+The card is correct when every blank holds its own answer. Options with the same text can be swapped.
+
+**`grid`** (collect the gems)
+
+| Key | Type | Default | Notes |
+|---|---|---|---|
+| `heading` | text | | The exercise title |
+| `instructions` | text | | |
+| `grid` | `columns x rows` | `6 x 5` | From `2 x 1` to `8 x 6` |
+| `character` | enum | `fox` | `fox`, `robot`, `frog` |
+| `start` | `column, row` | `1, 5` | Where the character starts. Counted from 1 at the top left. |
+| `facing` | enum | `right` | `right`, `down`, `left`, `up` |
+| `gem` | *repeatable* | | 1 to 8 lines, `column, row` each |
+| `line` | *repeatable* | | The program, from top to bottom: `blank` (students fill it in), `while` (a `while tile ahead` loop) or `inside` (a blank inside the loop above it). At most 8 blanks. |
+| `allow_retry` | boolean | `true` | |
+
+```
+grid = 6 x 5
+character = fox
+start = 1, 5
+facing = right
+gem = 4, 5
+gem = 6, 5
+line = while
+line = inside
+line = inside
+```
+
+Students put one of four commands into each blank: move forward, turn left, turn right, collect gem. The card is correct when the program collects every gem. It stops at the last gem, when `move forward` has no tile ahead, or when a loop would never end.
+
+**`time_bomb`** (several questions, one countdown)
+
+| Key | Type | Default | Notes |
+|---|---|---|---|
+| `heading` | text | | The exercise title |
+| `seconds` | number | `30` | Time for all questions together, 5 to 600 |
+| `ask` | *repeatable* | | A question. The `options` and `answer` lines after it belong to it. |
+| `options` | text | | At least 2, separated by commas. An option cannot contain a comma. |
+| `answer` | number | `1` | Which option is right, counted from 1 |
+| `shuffle` | boolean | `true` | Shuffle options for learners |
+| `allow_retry` | boolean | `true` | |
+
+```
+seconds = 30
+ask = Which type stores whole numbers?
+options = int, float, string
+answer = 1
+```
+
+The card is correct when every question is answered correctly before the time is up.
+
+**`predict`** (code that stops at breakpoints)
+
+| Key | Type | Default | Notes |
+|---|---|---|---|
+| `heading` | text | | The exercise title |
+| `instructions` | text | | |
+| `code` | *repeatable* | | One line of code each, written as for `fill_blank`. Any language; the app does not run it. |
+| `run_order` | text | | Optional. The order the lines run in, e.g. `1, 2-3 x3, 2, 5`. Without it, from top to bottom, leaving out empty lines, brackets and comments. |
+| `stop` | *repeatable* | | A breakpoint: `line \| value \| variable` or `line \| output`. Lines count from 1. At most 10. |
+| `expect` | *repeatable* | | The right answer for the `stop` above it. One for every time the line runs. |
+| `allow_retry` | boolean | `true` | |
+
+```
+code = |int sum = 0;
+code = |for (int i = 1; i <= 2; i++)
+code = |    sum += i;
+code = |cout << sum;
+run_order = 1, 2-3 x2, 2, 4
+stop = 3 | value | sum
+expect = 1
+expect = 3
+stop = 4 | output
+expect = 3
+```
+
+The program stops after a line has run. The card is correct when every answer is right. Extra spaces do not matter, and for values `5` and `5.0` are the same.
+
+**`circuit`** (AND, OR and NOT gates)
+
+| Key | Type | Default | Notes |
+|---|---|---|---|
+| `heading` | text | | The exercise title |
+| `instructions` | text | | |
+| `input` | *repeatable* | | The name of an input, 1 to 4 |
+| `output` | *repeatable* | | `values \| name`, 1 to 3. The values are the output's column of the truth table from top to bottom. The first row has all inputs at 0, and the first input changes slowest. |
+| `allow_retry` | boolean | `true` | |
+
+```
+input = A
+input = B
+output = 0110 | Sum
+output = 0001 | Carry
+```
+
+The card is correct when the student's circuit gives these values in every row.
+
+### 3.5 `#RegisterAsset "<name>" = <image>`
+
+```
+#RegisterAsset "memory-box.png" = iVBORw0KGgoAAAANSUhEUgAA...
+```
+
+The image file itself as base64 text, on one line. The app writes images like this when a teacher adds one (PNG, JPG, BMP or GIF, up to 5 MB). Files that contain images this way start with `Fractal 2`; all others still start with `Fractal 1`.
+
+**Older form, still read:** `#RegisterAsset "images/memory-box.png"` without `=` names a separate file. Opening such a course in the designer, or exporting it, puts the image into the file.
 
 A one-line directive with no `#End`. It must be inside the Course block, and can appear anywhere in it. Every image a card uses is listed once.
 
-- **Relative paths** (the normal case) are resolved against the folder the `.fractal` file is in. A course and its `images/` folder can then be moved or shared together.
+- **Relative paths** (older form) are resolved against the folder the `.fractal` file is in. A course and its `images/` folder can then be moved or shared together.
 - **Absolute paths** are used as they are, but the course stops working on another computer, so avoid them.
-- A card's `image =` value must match a registered path **exactly**.
+- A card's `image =` value must match a registered name or path **exactly**.
 - One file in, one list out: the loader knows every image before it shows any card, so it can load or check them all up front.
 
 ---
@@ -415,11 +527,11 @@ How blocks map to `src/types/types.h`:
 |---|---|
 | Course | `TCourse` (title, `id`, metadata, `nextId`, `modules`, `assets`) |
 | Module | `TModule` (`id`, `title`, `description`, `decks`) |
-| Deck | `TDeck`, another name for `TLesson`, which the Lesson Designer edits. `name` is the deck title, and `id` the `deck_id`. |
+| Deck | `TDeck`, another name for `TLesson`. `name` is the deck title, and `id` the `deck_id`. |
 | Card | `TCard`. `title` is the quoted Card title, and `id` the number in `c<n>`. |
 | `option` / `item` | `TCard::options` / `TCard::items`. Their ids are not saved in the file. The loader numbers them from `OptionIdBase` (1000000) up, so loading never moves `next_id`. |
 | `layout`, `background` | `TCard::layout`, `TCard::background`, stored as the index of the matching designer dropdown entry |
-| `#RegisterAsset` | `TAsset`. `path` is the path as written, which cards refer to. `resolvedPath` is the path to open. |
+| `#RegisterAsset` | `TAsset`. `path` is the name cards refer to. `data` is the image as base64 text, shared between copies of the course. `resolvedPath` is only used for separate files. |
 
 ### Where files are kept
 
@@ -428,11 +540,11 @@ Next to `Sifu.exe`. Missing folders and `evaluator.fractal` are created when the
 | Path | Holds |
 |---|---|
 | `decks/profile.fractal` | The student's name, description and weekly goal. Without a name the app shows the onboarding and asks for one. With a name it opens on the dashboard. |
-| `decks/created/` | One course file per deck made in the Lesson Designer, named after the deck |
+| `decks/created/` | One file per course made in the app, named after the course |
 | `decks/study/` | Imported course files. Copied unchanged, except for the id when another course already has it (see below). |
 | `decks/study/evaluator.fractal` | The `course_id` of every course being taken, last opened at the bottom |
 | `decks/study/progress.fractal` | What the student did: finished cards, first answers, scores and study time per day |
-| `decks/study/<name>/` | An imported course that uses images: its file, and its images next to it |
+| `decks/study/<name>/` | An imported course whose images are separate files (older form): its file, and its images next to it |
 
 ```
 Fractal 1
@@ -451,13 +563,16 @@ course_id = 5b0e7c9a2f41d863
 | The same, or missing | The same | A new version. It replaces the old file, and progress is kept. |
 | The same, or missing | Different | The student is asked: replace or keep both |
 
-The new id is worked out from the old id, `created` and the title, so a later version of the same course is still recognised. Saving a deck in the designer also gives it a new id when another deck in `decks/created/` has the same one.
+The new id is worked out from the old id, `created` and the title, so a later version of the same course is still recognised. Saving a course also gives it a new id when another course in `decks/created/` has the same one.
 
 | Code | Job |
 |---|---|
 | `src/backend/writer/CourseWriter` | Turns a `TCourse` back into text. Writes `<file>.tmp` first, then replaces the file. |
 | `src/backend/storage/DeckFolders` | Finds and creates the folders |
-| `src/backend/storage/DeckStorage` | Create, save, delete, export and import |
+| `src/backend/storage/DeckStorage` | Create, save, delete, export and import. |
+| `src/ui/screens/LessonDesigner/DesignerState` | The course open in the designer: what is selected, adding, moving, deleting and undo |
+| `src/backend/storage/CourseImages` | Puts images into a course and reads them back (base64) |
 | `src/backend/storage/Evaluator` | Reads and changes `evaluator.fractal`. Only `course_id` lines are touched. |
 | `src/backend/storage/Profile` | Reads and writes `profile.fractal` |
+| `src/ui/screens/course_path` | Shows an imported course as a path. Decks open one after the other: one is locked until every deck before it was finished once. Nothing is stored for this, it is worked out from `progress.fractal` (`IsDeckUnlocked`). |
 | `src/backend/storage/Progress` | Reads and writes `progress.fractal`. `LessonScore()` is the only place a score is worked out. |

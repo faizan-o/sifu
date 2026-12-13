@@ -8,11 +8,12 @@ enum class Screen{
     SCR_ONBOARDING,
     SCR_LESSON_DESIGNER,
     SCR_USER_DETAILS,       // asks for the name, see Router::RenderScreen
-    SCR_DECK_LIBRARY,       // "My decks" (MyDecksScreen)
+    SCR_DECK_LIBRARY,       // "My courses" (MyDecksScreen)
     SCR_EXPLORE_DECKS,
     SCR_STUDY_MODE,
     SCR_LESSON,             // a lesson: introduction, cards, result
     SCR_PROGRESS,
+    SCR_COURSE_PATH,        // an imported course: its modules and decks, some locked
 };
 
 // Switch to another screen. Safe to call from any button: the new screen

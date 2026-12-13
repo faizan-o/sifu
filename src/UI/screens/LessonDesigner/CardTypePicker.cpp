@@ -17,7 +17,7 @@ namespace {
 
     struct CardTypeInfo {
         CardType type;
-        const char* badge;          // text in the small pill ("" = play icon)
+        const char* badge;          // text in the small pill
         const char* title;
         const char* description;
         vector<string> example;     // example line; several parts are joined with arrows
@@ -37,29 +37,38 @@ namespace {
           "Help students find the sequence by putting ideas in order.",
           { "Observe", "Predict", "Experiment" }, "Add ordering card" },
 
-        { CardType::Animation, "", "Animation",
-          "Make the invisible visible with a moving diagram.",
-          { "A visual experiment in motion." }, "Add animation" },
+        { CardType::FillBlank, "{ }", "Fill in the blanks",
+          "Leave gaps in a piece of code. Students drag the right parts into them.",
+          { "int __ = 10;" }, "Add blanks card" },
+
+        { CardType::Grid, "<>", "Collect the gems",
+          "Students complete a short program that leads a character to every gem.",
+          { "move forward", "collect gem" }, "Add gem card" },
+
+        { CardType::TimeBomb, "0:30", "Time bomb",
+          "Quick questions against the clock. Stop the bomb before it goes off.",
+          { "5 questions", "30 seconds" }, "Add time bomb" },
+
+        { CardType::Predict, "x = ?", "Predict the program",
+          "Code runs line by line. Students say what happens at each breakpoint.",
+          { "x = x + 2;", "x is 7" }, "Add prediction" },
+
+        { CardType::Circuit, "0 1", "Build the circuit",
+          "You give the truth table, students connect AND, OR and NOT gates.",
+          { "A, B", "AND", "Q" }, "Add circuit" },
     };
 
     void Badge(const CardTypeInfo& info) {
-        const bool isAnimation = info.type == CardType::Animation;
-        const ImVec4 bg = isAnimation ? Colors::SecondaryLightBackground : Colors::PrimaryLightBackground;
-        const ImVec4 fg = isAnimation ? Colors::Secondary : Colors::PrimaryLightColor;
-
         const float px = 10.5f;
-        const ImVec2 textSize = MeasureText(isAnimation ? "Aa" : info.badge, Font::Bold, px);
+        const ImVec2 textSize = MeasureText(info.badge, Font::Bold, px);
         const ImVec2 pad(S(9.0f), S(4.0f));
         const ImVec2 size(textSize.x + pad.x * 2.0f, textSize.y + pad.y * 2.0f);
 
         const ImVec2 p = ImGui::GetCursorScreenPos();
         ImDrawList* dl = ImGui::GetWindowDrawList();
-        dl->AddRectFilled(p, ImVec2(p.x + size.x, p.y + size.y), ImGui::ColorConvertFloat4ToU32(bg), S(4.0f));
+        dl->AddRectFilled(p, ImVec2(p.x + size.x, p.y + size.y), ImGui::ColorConvertFloat4ToU32(Colors::PrimaryLightBackground), S(4.0f));
 
-        if (isAnimation)
-            DrawPlay(dl, ImVec2(p.x + size.x * 0.5f, p.y + size.y * 0.5f), textSize.y * 0.6f, ImGui::ColorConvertFloat4ToU32(fg));
-        else
-            DrawLabel(ImVec2(p.x + pad.x, p.y + pad.y), info.badge, px, Font::Bold, fg);
+        DrawLabel(ImVec2(p.x + pad.x, p.y + pad.y), info.badge, px, Font::Bold, Colors::PrimaryLightColor);
 
         ImGui::Dummy(size);
     }
@@ -123,7 +132,7 @@ namespace {
 
 void CardTypePickerScreen() {
     DesignerPageTitle("Choose a card type");
-    UI::Text("Every great lesson is a mix of discovery and practice.", 12.5f, Font::Regular, Colors::Gray, true);
+    UI::Text("Every great deck is a mix of discovery and practice.", 12.5f, Font::Regular, Colors::Gray, true);
     Gap(12.0f);
 
     BeginScrollArea(0.0f);

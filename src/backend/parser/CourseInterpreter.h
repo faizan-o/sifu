@@ -16,7 +16,7 @@
 #include "../../types/types.h"
 
 // The newest format version this code can read.
-constexpr int FractalFormatVersion = 1;
+constexpr int FractalFormatVersion = 2;
 
 // Ids given to answer options and ordering items when a file is read (they are not
 // saved). Saved ids (modules, decks, cards) stay far below this.

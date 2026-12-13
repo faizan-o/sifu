@@ -37,7 +37,7 @@ namespace {
         // Overall completion is about everything imported, whatever the period.
         const string values[4] = { std::to_string(completed), std::to_string(started),
                                    PercentText(AverageScore(from)), PercentText(OverallPercent()) };
-        const char* const labels[4] = { "Lessons completed", "Lessons started", "Average score", "Overall completion" };
+        const char* const labels[4] = { "Decks completed", "Decks started", "Average score", "Overall completion" };
         for (int i = 0; i < 4; i++) {
             const float x = 31.0f + 229.0f * i;
             Box(x, 166, 210, 92, White, 8, true);
@@ -128,7 +128,7 @@ namespace {
     // Fills in the lesson whose button was pressed.
     void Lessons(string& openCourse, string& openDeck) {
         Box(31, 494, 897, 226, White, 8, true);
-        Label("Your lessons", 49, 518, 13.5f, Ink, Font::Medium);
+        Label("Your decks", 49, 518, 13.5f, Ink, Font::Medium);
         Label("DECK", 49, 546, 7.5f, Gray, Font::Medium);
         Label("PROGRESS", 412, 546, 7.5f, Gray, Font::Medium);
         Label("LAST STUDIED", 621, 546, 7.5f, Gray, Font::Medium);
@@ -143,7 +143,7 @@ namespace {
             return FindProgress(a)->lastStudied > FindProgress(b)->lastStudied; });
 
         if (lessons.empty()) {
-            Label("Lessons you start are listed here.", 49, 596, 11.5f, Gray);
+            Label("Decks you start are listed here.", 49, 596, 11.5f, Gray);
             return;
         }
 
@@ -169,7 +169,7 @@ void ProgressScreen(GLFWwindow* window) {
     BeginStudentPage("Progress", window, SidebarItem::Progress);
 
     PageHeader("Look how far you\xE2\x80\x99ve come.",
-        "Every lesson is a step forward. Here\xE2\x80\x99s your learning story.", false);
+        "Every deck is a step forward. Here\xE2\x80\x99s your learning story.", false);
     ImGui::SetCursorScreenPos(At(789, 88));
     UI::Dropdown("##period", g_Period, Periods, 3, 139.0f * CurrentPage().sx);
 

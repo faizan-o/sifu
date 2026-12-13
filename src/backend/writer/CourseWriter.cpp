@@ -2,6 +2,7 @@
 
 #include "CourseWriter.h"
 #include "../parser/CourseInterpreter.h"
+#include "../../types/GridWorld.h"
 
 #include <ctime>
 #include <filesystem>
@@ -44,7 +45,11 @@ namespace {
         case CardType::Explanation:    return "explanation";
         case CardType::MultipleChoice: return "mcq";
         case CardType::Ordering:       return "ordering";
-        case CardType::Animation:      return "animation";
+        case CardType::FillBlank:      return "fill_blank";
+        case CardType::Grid:           return "grid";
+        case CardType::TimeBomb:       return "time_bomb";
+        case CardType::Predict:        return "predict";
+        case CardType::Circuit:        return "circuit";
         }
         return "explanation";
     }
@@ -68,6 +73,11 @@ namespace {
 
     const char* Bool(bool b) { return b ? "true" : "false"; }
 
+    // "column, row", counted from 1
+    string CellText(const TGridCell& cell) {
+        return std::to_string(cell.x + 1) + ", " + std::to_string(cell.y + 1);
+    }
+
     bool CardHasImage(const TCard& card) {
         return card.showImage && !card.imagePath.empty() &&
             (card.type == CardType::Explanation || card.type == CardType::MultipleChoice);
@@ -76,7 +86,12 @@ namespace {
     class Writer {
     public:
         string Run(const TCourse& course) {
-            Line(0, "Fractal " + std::to_string(FractalFormatVersion));
+            // Version 2 added images inside the file. Courses without them stay readable
+            // for version 1.
+            bool embedded = false;
+            for (const TAsset& asset : course.assets)
+                embedded = embedded || asset.data;
+            Line(0, "Fractal " + std::to_string(embedded ? 2 : 1));
             Line(0, "// Saved by Fractal");
             Blank();
 
@@ -99,7 +114,11 @@ namespace {
                     for (const TCard& card : deck.cards)
                         if (CardHasImage(card) && seen.insert(card.imagePath).second) {
                             if (!anyAsset) { Blank(); anyAsset = true; }
-                            Line(0, "#RegisterAsset \"" + EscapeTitle(card.imagePath) + "\"");
+                            m_Out << "#RegisterAsset \"" << EscapeTitle(card.imagePath) << "\"";
+                            for (const TAsset& asset : course.assets)
+                                if (asset.path == card.imagePath && asset.data)
+                                    m_Out << " = " << *asset.data;
+                            m_Out << "\n";
                         }
 
             for (const TModule& module : course.modules)
@@ -179,9 +198,64 @@ namespace {
                 Prop(d, "allow_retry", Bool(card.allowRetry));
                 break;
 
-            case CardType::Animation:
+            case CardType::Circuit:
                 Text(d, "heading", card.heading);
-                Text(d, "body", card.body);
+                Text(d, "instructions", card.instructions);
+                for (const string& input : card.circuitInputs)
+                    Prop(d, "input", EscapeValue(input));
+                for (const TCircuitOutput& output : card.circuitOutputs)
+                    Prop(d, "output", output.values + " | " + EscapeValue(output.name));
+                Prop(d, "allow_retry", Bool(card.allowRetry));
+                break;
+
+            case CardType::Predict:
+                Text(d, "heading", card.heading);
+                Text(d, "instructions", card.instructions);
+                Code(d, card.traceCode);
+                Text(d, "run_order", card.runOrder);
+                for (const TBreakpoint& point : card.breakpoints) {
+                    Prop(d, "stop", std::to_string(point.line + 1) + (point.output ? " | output" : " | value | " + EscapeValue(point.variable)));
+                    for (const string& answer : point.answers)
+                        Prop(d, "expect", EscapeValue(answer));
+                }
+                Prop(d, "allow_retry", Bool(card.allowRetry));
+                break;
+
+            case CardType::TimeBomb:
+                Text(d, "heading", card.heading);
+                Prop(d, "seconds", std::to_string(card.bombSeconds));
+                for (const TBombQuestion& question : card.bombQuestions) {
+                    Prop(d, "ask", EscapeValue(question.text));
+                    Prop(d, "options", EscapeValue(question.options));
+                    Prop(d, "answer", std::to_string(question.correct + 1));
+                }
+                Prop(d, "shuffle", Bool(card.shuffleOptions));
+                Prop(d, "allow_retry", Bool(card.allowRetry));
+                break;
+
+            case CardType::Grid:
+                Text(d, "heading", card.heading);
+                Text(d, "instructions", card.instructions);
+                Prop(d, "grid", std::to_string(card.gridColumns) + " x " + std::to_string(card.gridRows));
+                Prop(d, "character", GridCharacterWords[card.character]);
+                Prop(d, "start", CellText(card.start));
+                Prop(d, "facing", GridFacingWords[card.facing]);
+                for (const TGridCell& gem : card.gems)
+                    Prop(d, "gem", CellText(gem));
+                for (GridLine line : card.gridLines)
+                    Prop(d, "line", line == GridLine::While ? "while" : line == GridLine::Inside ? "inside" : "blank");
+                Prop(d, "allow_retry", Bool(card.allowRetry));
+                break;
+
+            case CardType::FillBlank:
+                Text(d, "heading", card.heading);
+                Text(d, "instructions", card.instructions);
+                Code(d, card.code);
+                for (const TOrderItem& blank : card.blanks)
+                    Prop(d, "blank", EscapeValue(blank.text));
+                for (const TOrderItem& extra : card.extras)
+                    Prop(d, "extra", EscapeValue(extra.text));
+                Prop(d, "allow_retry", Bool(card.allowRetry));
                 break;
             }
 
@@ -207,6 +281,13 @@ namespace {
         // Value already in file form (numbers, words, ids, escaped text).
         void Prop(int depth, const char* key, const string& value) {
             Line(depth, string(key) + " = " + value);
+        }
+
+        // One "code" line for each line. The | keeps the spaces in front.
+        void Code(int depth, const string& code) {
+            std::istringstream in(code);
+            for (string line; std::getline(in, line); )
+                Prop(depth, "code", "|" + EscapeValue(line));
         }
 
         // Optional text: skipped when empty.

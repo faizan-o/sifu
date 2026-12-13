@@ -5,6 +5,7 @@
 #include "../../actions/DeckActions.h"
 #include "../../components/standalone/lesson-design-layout/LessonDesignLayout.h"
 #include "../../components/standalone/designer-widgets/DesignerWidgets.h"
+#include "../../components/shared/fonts/Font.h"
 
 #include <imgui.h>
 
@@ -16,7 +17,7 @@ namespace {
         const ImGuiIO& io = ImGui::GetIO();
 
         if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_S))
-            SaveDesignerDeck();
+            SaveDesignerCourse();
 
         // While typing, Ctrl+Z belongs to the text field.
         if (io.WantTextInput)
@@ -40,21 +41,47 @@ namespace {
     void MainArea() {
         TCard* card = CardBeingEdited();
         if (!card) {
-            CardTypePickerScreen();
+            const DesignerMode mode = Designer().mode;
+            TModule* module = SelectedModule();
+            TDeck* deck = SelectedDeck();
+            if (mode == DesignerMode::EditModule && module)    ModuleSettingsScreen(*module);
+            else if (mode == DesignerMode::EditDeck && deck)   DeckSettingsScreen(*deck);
+            else if (mode == DesignerMode::ChooseCardType && deck) CardTypePickerScreen();
+            else                                               CourseSettingsScreen();
             return;
         }
 
         switch (card->type) {
         case CardType::MultipleChoice: McqDesignerScreen(*card); break;
         case CardType::Ordering:       OrderingDesignerScreen(*card); break;
-        case CardType::Explanation:
-        case CardType::Animation:      TextDesignerScreen(*card); break;
+        case CardType::FillBlank:      FillBlankDesignerScreen(*card); break;
+        case CardType::Grid:           GridDesignerScreen(*card); break;
+        case CardType::TimeBomb:       TimeBombDesignerScreen(*card); break;
+        case CardType::Predict:        PredictDesignerScreen(*card); break;
+        case CardType::Circuit:        CircuitDesignerScreen(*card); break;
+        case CardType::Explanation:    TextDesignerScreen(*card); break;
         }
     }
 
     void PropertiesArea() {
         if (TCard* card = CardBeingEdited())
             PropertiesPanel(*card);
+    }
+}
+
+namespace {
+    // Saves when another card, deck or module was selected since the last frame.
+    void AutoSave() {
+        static string last;
+        const DesignerState& s = Designer();
+        const TCard* card = SelectedCard();
+        const string now = s.course.id + "/" + s.moduleId + "/" + s.deckId + "/" +
+            (card ? std::to_string(card->id) : "") + "/" + std::to_string((int)s.mode);
+        if (now == last)
+            return;
+        last = now;
+        if (s.unsaved || !(s.course == s.committed))
+            SaveDesignerCourse();
     }
 }
 
@@ -67,12 +94,19 @@ void LessonDesignScreen(GLFWwindow* window) {
         LessonDesignLayout(window, MainArea, nullptr);
 
     CommitHistory();
+    AutoSave();
 }
 
 // ---- Shared helpers ----------------------------------------------------------
 
 void DesignerPageTitle(const string& title) {
-    PageTitle(title, "Design mode  /  " + Designer().lesson.name);
+    // "Physics 101  /  Mechanics  /  Forces in Motion"
+    string place = Designer().course.title;
+    if (const TModule* module = SelectedModule())
+        place += "  /  " + module->title;
+    if (const TDeck* deck = SelectedDeck())
+        place += "  /  " + deck->name;
+    PageTitle(title, FitLabel(place, Font::Regular, 12.0f, ImGui::GetContentRegionAvail().x));
     Gap(10.0f);
 }
 
@@ -108,5 +142,5 @@ void DesignerFooter(const char* previewLabel) {
 
     ImGui::SameLine(startX + width - buttonW);
     if (FlatButton("Save changes", ImVec2(buttonW, buttonH), ButtonKind::Primary))
-        SaveDesignerDeck();
+        SaveDesignerCourse();
 }

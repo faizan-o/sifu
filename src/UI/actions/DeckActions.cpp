@@ -4,6 +4,7 @@
 #include "../dialogs/Dialog.h"
 #include "../dialogs/FileDialog.h"
 #include "../screens/LessonDesigner/DesignerState.h"
+#include "../screens/course_path/CoursePathScreen.h"
 #include "../screens/explore_decks/ExploreDecksScreen.h"
 #include "../screens/lesson/LessonScreen.h"
 #include "../../backend/storage/DeckStorage.h"
@@ -13,31 +14,38 @@
 
 using std::string;
 
-void NewDeckAction() {
+void NewCourseAction() {
     string path, error;
-    if (!CreateDeck("Untitled deck", path, error) || !OpenDeckInDesigner(path, error)) {
-        ShowNotice("The deck was not created", error);
+    if (!CreateCourse("Untitled", path, error)) {
+        ShowNotice("The course was not created", error);
         return;
     }
-    Designer().askForName = true;
-    GoToRoute(Screen::SCR_LESSON_DESIGNER);
+    OpenCourseAction(path);
 }
 
-void OpenDeckAction(const string& path) {
+void OpenCourseAction(const string& path) {
     string error;
-    if (OpenDeckInDesigner(path, error))
+    if (OpenCourseInDesigner(path, error))
         GoToRoute(Screen::SCR_LESSON_DESIGNER);
     else
-        ShowNotice("The deck could not be opened", error);
+        ShowNotice("The course could not be opened", error);
 }
 
 void PreviewDeckAction(int cardIndex) {
     const DesignerState& state = Designer();
-    if (state.lesson.cards.empty()) {
-        ShowNotice("Nothing to preview yet", "Add a card first, then preview your lesson.");
+    const TDeck* selected = SelectedDeck();
+    if (!selected) {
+        ShowNotice("Which deck?", "Select a deck or a card on the left, then preview it.");
         return;
     }
-    ShowLessonPreview(state.lesson, state.path, cardIndex);
+    if (selected->cards.empty()) {
+        ShowNotice("Nothing to preview yet", "Add a card first, then preview your deck.");
+        return;
+    }
+    TDeck deck = *selected;
+    deck.category = state.course.category;
+    deck.level = state.course.level;
+    ShowLessonPreview(deck, state.course.assets, cardIndex);
     GoToRoute(Screen::SCR_LESSON);
 }
 
@@ -47,20 +55,20 @@ void ExportDeckAction(const string& path) {
         return;
 
     if (ExportDeck(path, destination, error))
-        ShowNotice("Deck exported", "Saved to " + destination + "\nAnyone can open it with Import deck.");
+        ShowNotice("Course exported", "Saved to " + destination + "\nAnyone can open it with Import course.");
     else
-        ShowNotice("The deck was not exported", error);
+        ShowNotice("The course was not exported", error);
 }
 
 void DeleteDeckAction(const string& path, const string& title) {
-    ShowConfirm("Delete this deck?",
+    ShowConfirm("Delete this course?",
         "\"" + title + "\" will be removed from your computer. This cannot be undone.", "Delete",
         [path]() {
             string error;
             if (DeleteDeck(path, error))
-                ForgetDeckInDesigner(path);
+                ForgetCourseInDesigner(path);
             else
-                ShowNotice("The deck was not deleted", error);
+                ShowNotice("The course was not deleted", error);
         });
 }
 
@@ -96,7 +104,7 @@ void Import(const string& source, SameId sameId) {
         ShowNotice("This file cannot be imported", result.error);
         return;
     case ImportStatus::AlreadyThere:
-        ShowNotice("Already imported", "\"" + result.title + "\" is already in your lessons.");
+        ShowNotice("Already imported", "\"" + result.title + "\" is already in your courses.");
         break;
     case ImportStatus::Updated:
         ShowNotice("Course updated", "Your copy of \"" + result.title + "\" was replaced with the new file." + Missing(result));
@@ -105,8 +113,13 @@ void Import(const string& source, SameId sameId) {
         ShowNotice("Course imported", "\"" + result.title + "\" is ready to study." + Missing(result));
         break;
     }
-    SearchLessonsAction(result.title);
+    OpenCoursePathAction(result.courseId);
 }
+}
+
+void OpenCoursePathAction(const string& courseId) {
+    ShowCoursePath(courseId);
+    GoToRoute(Screen::SCR_COURSE_PATH);
 }
 
 void OpenLessonAction(const string& courseId, const string& deckId) {

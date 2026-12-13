@@ -1,11 +1,12 @@
 /* ExploreDecksScreen.cpp
  *
- * Every lesson (deck) of the courses in decks/study, with search and filters.
+ * Every course in decks/study, with search and filters. A course opens as a path.
  */
 #include "ExploreDecksScreen.h"
 #include "../../actions/DeckActions.h"
 #include "../../components/student/StudentWidgets.h"
 #include "../../components/shared/pagination/Pagination.h"
+#include "../../../backend/storage/DeckStorage.h"
 
 #include <algorithm>
 #include <cctype>
@@ -32,35 +33,41 @@ namespace {
         return s;
     }
 
-    // Looks in the lesson, its course and the text of its cards.
-    bool MatchesSearch(const Lesson& lesson, const string& needle) {
+    string Subject(const TCourse& course) { return course.category.empty() ? "General" : course.category; }
+
+    // Looks in the course and the names of its modules and decks.
+    bool MatchesSearch(const TCourse& course, const string& needle) {
         if (needle.empty())
             return true;
-        const TDeck& deck = *lesson.deck;
-        string text = deck.name + "\n" + deck.description + "\n" + lesson.course->title + "\n" + LessonSubject(lesson);
-        for (const TCard& card : deck.cards)
-            text += "\n" + card.title + "\n" + card.heading + "\n" + card.body + "\n" + card.question;
+        string text = course.title + "\n" + course.description + "\n" + course.author + "\n" + Subject(course);
+        for (const TModule& module : course.modules) {
+            text += "\n" + module.title;
+            for (const TDeck& deck : module.decks)
+                text += "\n" + deck.name;
+        }
         return Lower(text).find(needle) != string::npos;
     }
 
-    // Started lessons first, then new ones, finished ones last.
-    int Rank(const Lesson& lesson) {
-        return IsLessonStarted(lesson) ? 0 : IsLessonCompleted(lesson) ? 2 : 1;
+    // Started courses first, then new ones, finished ones last.
+    int Rank(const TCourse& course) {
+        return IsCourseFinished(course) ? 2 : IsCourseStarted(course) ? 0 : 1;
     }
 
-    vector<Lesson> VisibleLessons(const vector<Lesson>& all) {
+    vector<const TCourse*> VisibleCourses() {
         const string needle = Lower(g_Search);
-        vector<Lesson> out;
-        for (const Lesson& lesson : all)
-            if ((g_Subject.empty() || LessonSubject(lesson) == g_Subject) &&
-                (g_Level.empty() || lesson.course->level == g_Level) &&
-                MatchesSearch(lesson, needle))
-                out.push_back(lesson);
+        vector<const TCourse*> out;
+        for (const StoredCourse& stored : StudyCourses()) {
+            const TCourse& course = stored.course;
+            if ((g_Subject.empty() || Subject(course) == g_Subject) &&
+                (g_Level.empty() || course.level == g_Level) &&
+                MatchesSearch(course, needle))
+                out.push_back(&course);
+        }
 
-        std::stable_sort(out.begin(), out.end(), [](const Lesson& a, const Lesson& b) {
-            if (g_Sort == 1) return Lower(a.deck->name) < Lower(b.deck->name);
-            if (g_Sort == 2) return LessonMinutes(*a.deck) < LessonMinutes(*b.deck);
-            return Rank(a) < Rank(b);
+        std::stable_sort(out.begin(), out.end(), [](const TCourse* a, const TCourse* b) {
+            if (g_Sort == 1) return Lower(a->title) < Lower(b->title);
+            if (g_Sort == 2) return EstimateMinutes(*a) < EstimateMinutes(*b);
+            return Rank(*a) < Rank(*b);
         });
         return out;
     }
@@ -86,15 +93,15 @@ namespace {
         chosen = index == 0 ? "" : items[index];
     }
 
-    void Filters(const vector<Lesson>& all) {
+    void Filters() {
         ImGui::SetCursorScreenPos(At(31, 162));
-        if (UI::TextField("##search", g_Search, 346.0f * CurrentPage().sx, "Search lessons, subjects, or concepts..."))
+        if (UI::TextField("##search", g_Search, 346.0f * CurrentPage().sx, "Search courses, modules, or decks..."))
             g_Page = 1;
 
         vector<string> subjects, levels;
-        for (const Lesson& lesson : all) {
-            subjects.push_back(LessonSubject(lesson));
-            levels.push_back(lesson.course->level);
+        for (const StoredCourse& stored : StudyCourses()) {
+            subjects.push_back(Subject(stored.course));
+            levels.push_back(stored.course.level);
         }
         FilterDropdown("##subject", "All subjects", subjects, g_Subject, 393, 140);
         FilterDropdown("##level", "Any difficulty", levels, g_Level, 547, 140);
@@ -122,17 +129,16 @@ void ExploreDecksScreen(GLFWwindow* window) {
     BeginStudentPage("ExploreDecks", window, SidebarItem::Explore);
 
     bool import = PageHeader("Find your next \xE2\x80\x9C" "aha!\xE2\x80\x9D",
-        "Interactive lessons for wherever your curiosity takes you.", true);
-    string openCourse, openDeck;
+        "Interactive courses for wherever your curiosity takes you.", true);
+    string open;
 
-    const vector<Lesson> all = AllLessons();
-    Filters(all);
-    const vector<Lesson> lessons = VisibleLessons(all);
-    const int total = (int)lessons.size();
+    Filters();
+    const vector<const TCourse*> courses = VisibleCourses();
+    const int total = (int)courses.size();
 
-    if (all.empty()) {
-        EmptyMessage("No lessons yet", "Import a .fractal course file and its lessons will show up here.");
-        import |= Button("Import a deck", 392, 405, 175, 36, UI::ButtonKind::Primary);
+    if (StudyCourses().empty()) {
+        EmptyMessage("No courses yet", "Import a .fractal course file and it will show up here.");
+        import |= Button("Import a course", 392, 405, 175, 36, UI::ButtonKind::Primary);
     }
     else if (total == 0) {
         EmptyMessage("Nothing matches", "Try another search, subject or difficulty.");
@@ -144,14 +150,12 @@ void ExploreDecksScreen(GLFWwindow* window) {
         const int shown = std::min(PageSize, total - start);
 
         for (int i = 0; i < shown; i++) {
-            const Lesson& lesson = lessons[start + i];
-            if (LessonCard(lesson, 31.0f + 305.0f * (i % 3), 223.0f + 257.0f * (i / 3))) {
-                openCourse = lesson.course->id;
-                openDeck = lesson.deck->id;
-            }
+            const TCourse& course = *courses[start + i];
+            if (CourseCard(course, 31.0f + 305.0f * (i % 3), 223.0f + 257.0f * (i / 3)))
+                open = course.id;
         }
 
-        Label(std::to_string(shown) + " of " + Count(total, "lesson", "lessons"), 31, 756, 9.5f, Gray);
+        Label(std::to_string(shown) + " of " + Count(total, "course", "courses"), 31, 756, 9.5f, Gray);
         if (pages > 1)
             g_Page = Pagination(ImVec2(928.0f * CurrentPage().sx, 756.0f * CurrentPage().sy), g_Page, pages, 0.62f);
     }
@@ -159,8 +163,8 @@ void ExploreDecksScreen(GLFWwindow* window) {
     // Last, because both change the lists used above.
     if (import)
         ImportDeckAction();
-    else if (!openDeck.empty())
-        OpenLessonAction(openCourse, openDeck);
+    else if (!open.empty())
+        OpenCoursePathAction(open);
 
     EndStudentPage();
 }

@@ -11,7 +11,7 @@ class Image {
 public:
 	struct Texture
 	{
-		unsigned int id;
+		unsigned int id = 0;
 		int width = 0;
 		int height = 0;
 		int channels = 0;
@@ -24,8 +24,11 @@ public:
 
 	static size_t GetCachedImageCount();
 
-private:
 	static Texture* LoadTexture(const std::string&);
+
+	// For images that are not files. Afterwards DrawImage draws them by this key.
+	static const Texture* LoadTextureFromMemory(const std::string& key, const std::string& bytes);
+	static const Texture* FindTexture(const std::string& key);   // nullptr when not loaded
 };
 
 

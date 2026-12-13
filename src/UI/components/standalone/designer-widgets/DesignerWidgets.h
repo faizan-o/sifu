@@ -28,6 +28,9 @@ namespace UI {
     void PopFontPx();
     ImVec2 MeasureText(const std::string& text, ImFont* font, float px);
 
+    // The text, cut short with "..." when it is wider than `width` pixels.
+    std::string FitLabel(const std::string& text, ImFont* font, float px, float width);
+
     // Plain text at the cursor.
     void Text(const std::string& text, float px, ImFont* font, const ImVec4& color, bool wrap = false);
     // Draws text without moving the cursor. `pos` is in screen space.
@@ -42,6 +45,8 @@ namespace UI {
     void Hint(const char* text);           // small grey helper text
 
     bool TextField(const char* id, std::string& value, float width, const char* hint = "", float multilineHeight = 0.0f);
+    // Several lines in the code font. Tab types a tab.
+    bool CodeField(const char* id, std::string& value, float width, float height);
     // Borderless text input, used inside answer / ordering rows.
     bool InlineTextField(const char* id, std::string& value, float width, const char* hint);
     bool Dropdown(const char* id, int& index, const char* const items[], int count, float width);

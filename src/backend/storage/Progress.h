@@ -43,6 +43,26 @@ bool FindLesson(const std::string& courseId, const std::string& deckId, Lesson& 
 const LessonProgress* FindProgress(const Lesson& lesson);
 const std::vector<LessonProgress>& AllProgress();
 
+// ---- Path through a course -------------------------------------------------------
+// Decks open one after the other, in the order of the course. Decks without cards
+// never hold anything up.
+
+// Finished at least once. Stays true when the student starts the deck over, so the
+// decks after it do not lock again.
+bool IsDeckPassed(const Lesson& lesson);
+
+// Every deck before it was passed, or it was started already.
+bool IsDeckUnlocked(const Lesson& lesson);
+
+// The first deck that was not passed yet. False when there is none.
+bool NextDeck(const TCourse& course, Lesson& out);
+
+int CoursePercent(const TCourse& course);      // finished cards, 0 to 100
+bool IsCourseStarted(const TCourse& course);   // any of its decks was started
+bool IsCourseFinished(const TCourse& course);  // every deck was passed
+
+// ---- One deck ----------------------------------------------------------------------
+
 int LessonPercent(const Lesson& lesson);       // finished cards, 0 to 100
 bool IsLessonStarted(const Lesson& lesson);    // started, with cards left to do
 bool IsLessonCompleted(const Lesson& lesson);  // finished, and not started over since

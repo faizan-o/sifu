@@ -1,0 +1,114 @@
+Fractal 1
+// Try the predict card: top to bottom, a loop, a branch with one try, and Python.
+
+#Begin Course "Predict Practice"
+num_modules = 1
+course_id = a27f1c94e6d0385b
+category = Computer Science
+level = Beginner
+author = Fractal
+description = Follow programs line by line and say what they do.
+created = 2026-12-13T00:00:00Z
+modified = 2026-12-13T17:00:00Z
+next_id = 7
+
+    #Begin Module "Reading code"
+    num_decks = 1
+    module_id = m1
+
+        #Begin Deck "Predict the program"
+        num_cards = 4
+        deck_id = d2
+        description = The program stops at its breakpoints. What happened there?
+
+            #Begin Card "Variables, top to bottom"
+            card_id = c3
+            type = predict
+            heading = Follow the variables
+            instructions = This runs from top to bottom. Predict every stop.
+            code = |int a = 5;
+            code = |int b = a + 2;
+            code = |a = a * b;
+            code = |b = a % 10;
+            code = |cout << a << " " << b << endl;
+            stop = 2 | value | b
+            expect = 7
+            stop = 3 | value | a
+            expect = 35
+            stop = 5 | output
+            expect = 35 5
+            allow_retry = true
+            #End Card
+
+            #Begin Card "A loop"
+            card_id = c4
+            type = predict
+            heading = What does the loop add up?
+            instructions = The same line stops three times. Keep track of sum.
+            code = |int sum = 0;
+            code = |for (int i = 1; i <= 3; i++) {
+            code = |    sum += i * 2;
+            code = |}
+            code = |cout << "Sum: " << sum << endl;
+            run_order = 1, 2-3 x3, 2, 5
+            stop = 3 | value | sum
+            expect = 2
+            expect = 6
+            expect = 12
+            stop = 5 | output
+            expect = Sum: 12
+            allow_retry = true
+            #End Card
+
+            #Begin Card "If and else, one try"
+            card_id = c5
+            type = predict
+            heading = Which way does it go?
+            instructions = You only get one try. Watch which branch the highlight takes.
+            code = |#include <iostream>
+            code = |using namespace std;
+            code = |
+            code = |int main() {
+            code = |    int marks = 72;
+            code = |    char grade = 'F';
+            code = |    if (marks >= 80) {
+            code = |        grade = 'A';
+            code = |    } else if (marks >= 70) {
+            code = |        grade = 'B';
+            code = |    }
+            code = |    marks += 10;
+            code = |    cout << grade << marks;
+            code = |    return 0;
+            code = |}
+            run_order = 4-7, 9-10, 12-14
+            stop = 10 | value | grade
+            expect = B
+            stop = 12 | value | marks
+            expect = 82
+            stop = 13 | output
+            expect = B82
+            allow_retry = false
+            #End Card
+
+            #Begin Card "Python works too"
+            card_id = c6
+            type = predict
+            heading = The same idea in Python
+            code = |word = "code"
+            code = |size = len(word)
+            code = |print(word * 2)
+            code = |print(size / 8)
+            stop = 2 | value | size
+            expect = 4
+            stop = 3 | output
+            expect = codecode
+            stop = 4 | output
+            expect = 0.5
+            allow_retry = true
+            #End Card
+
+        #End Deck
+
+    #End Module
+
+#End Course
