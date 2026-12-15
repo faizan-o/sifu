@@ -13,7 +13,7 @@
 namespace fs = std::filesystem;
 
 namespace {
-    // The folder Sifu.exe is in. Not the working folder: that one changes with
+    // The folder Fractal.exe is in. Not the working folder: that one changes with
     // how the program is started (run.cmd, double click, Visual Studio).
     fs::path ProgramFolder() {
 #ifdef _WIN32

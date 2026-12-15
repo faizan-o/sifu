@@ -535,7 +535,7 @@ How blocks map to `src/types/types.h`:
 
 ### Where files are kept
 
-Next to `Sifu.exe`. Missing folders and `evaluator.fractal` are created when the program starts.
+Next to `Fractal.exe`. Missing folders and `evaluator.fractal` are created when the program starts.
 
 | Path | Holds |
 |---|---|

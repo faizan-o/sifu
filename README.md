@@ -1,4 +1,4 @@
-# Sifu - A Scalable Interactive Learning Platform
+# Fractal - A Scalable Interactive Learning Platform
 
 ## Basic Flow of the Program
 

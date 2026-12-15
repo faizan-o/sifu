@@ -2,6 +2,6 @@ cmake -S . -B build
 cmake --build build
 cd build/Debug
 
-Sifu.exe
+Fractal.exe
 cd ..
 cd ..

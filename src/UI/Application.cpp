@@ -46,7 +46,7 @@ bool Application::Initialize()
     m_Window = glfwCreateWindow(
         Constants::BaseWindowWidth,
         Constants::BaseWindowHeight,
-        "Sifu",
+        "Fractal",
         nullptr,
         nullptr
     );

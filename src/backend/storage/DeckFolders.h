@@ -1,6 +1,6 @@
 /* DeckFolders.h
  *
- * Where the program keeps its files, next to Sifu.exe:
+ * Where the program keeps its files, next to Fractal.exe:
  *
  *   decks/profile.fractal           the student's name and weekly goal (see Profile.h)
  *   decks/created/                  decks you make in the Lesson Designer, one file each

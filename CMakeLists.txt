@@ -1,7 +1,7 @@
 
 cmake_minimum_required(VERSION 3.20)
 
-project(Sifu LANGUAGES C CXX)
+project(Fractal LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -65,15 +65,15 @@ file(GLOB_RECURSE SOURCES
     "${CMAKE_SOURCE_DIR}/src/*.hpp"
 )
 
-add_executable(Sifu ${SOURCES} app.rc)
+add_executable(Fractal ${SOURCES} app.rc)
 
-add_custom_command(TARGET Sifu POST_BUILD
+add_custom_command(TARGET Fractal POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
     "${CMAKE_SOURCE_DIR}/assets"
-    "$<TARGET_FILE_DIR:Sifu>/assets"
+    "$<TARGET_FILE_DIR:Fractal>/assets"
 )
 
-target_link_libraries(Sifu PRIVATE
+target_link_libraries(Fractal PRIVATE
     imgui
     glad
     glfw
@@ -83,5 +83,5 @@ target_link_libraries(Sifu PRIVATE
 
 # Windows "Open" and "Save as" dialogs (src/ui/dialogs/FileDialog.cpp)
 if(WIN32)
-    target_link_libraries(Sifu PRIVATE comdlg32)
+    target_link_libraries(Fractal PRIVATE comdlg32)
 endif()
