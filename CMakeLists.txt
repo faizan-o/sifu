@@ -65,7 +65,7 @@ file(GLOB_RECURSE SOURCES
     "${CMAKE_SOURCE_DIR}/src/*.hpp"
 )
 
-add_executable(Sifu ${SOURCES})
+add_executable(Sifu ${SOURCES} app.rc)
 
 add_custom_command(TARGET Sifu POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
